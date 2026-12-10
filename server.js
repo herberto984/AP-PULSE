@@ -163,14 +163,34 @@ async function handleApi(req, res, url) {
   send(res, 404, { error: "Hindi kilalang request." });
 }
 
+// The app page can live in public/ or next to server.js, named index.html or app.html
+const PAGE_CANDIDATES = [
+  path.join(PUBLIC_DIR, "index.html"),
+  path.join(PUBLIC_DIR, "app.html"),
+  path.join(__dirname, "index.html"),
+  path.join(__dirname, "app.html")
+];
+const findPage = () => PAGE_CANDIDATES.find(p => fs.existsSync(p));
+const safeList = dir => { try { return fs.readdirSync(dir).join(", ") || "(empty)"; } catch (e) { return "(missing)"; } };
+
+console.log("Page found at:", findPage() || "NOT FOUND");
+console.log("Files next to server.js:", safeList(__dirname));
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   try {
     if (url.pathname.startsWith("/api/")) return await handleApi(req, res, url);
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { error: "Method not allowed" });
     // Only the app page is served; data/ and server.js are never exposed
-    fs.readFile(path.join(PUBLIC_DIR, "index.html"), (err, html) => {
-      if (err) return send(res, 500, { error: "index.html not found" });
+    const page = findPage();
+    if (!page) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("App page not found.\nLooked in: " + PAGE_CANDIDATES.join(", ") +
+        "\nFiles next to server.js: " + safeList(__dirname) +
+        "\nFiles in public/: " + safeList(PUBLIC_DIR));
+    }
+    fs.readFile(page, (err, html) => {
+      if (err) return send(res, 500, { error: "Could not read " + page });
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(html);
     });
