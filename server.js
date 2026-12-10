@@ -137,6 +137,18 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true, record: rec });
     }
 
+    if (route === "/api/admin/records/bulk-delete" && method === "POST") {
+      const body = await readBody(req);
+      const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String));
+      const deleted = await withDb(() => {
+        const list = load();
+        const keep = list.filter(r => !ids.has(String(r.id)));
+        save(keep);
+        return list.length - keep.length;
+      });
+      return send(res, 200, { ok: true, deleted });
+    }
+
     const m = route.match(/^\/api\/admin\/records\/(.+)$/);
     if (m && (method === "DELETE" || method === "PATCH")) {
       const id = decodeURIComponent(m[1]);

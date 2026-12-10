@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP-PULSE Learning App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+ 
+        body {
+            /* Vertical Gradient Background */
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+            color: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        /* Loading / Splash Screen Overlay Styles */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #121214;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Outer Rounded Box graphic matching image */
+        .splash-graphic-container {
+            background-color: #262338;
+            border: 12px solid #1c192a;
+            border-radius: 36px;
+            padding: 16px;
+            box-shadow: 0 0 0 10px #171522;
+            width: 260px;
+            height: 260px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .splash-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+        }
+
+        .splash-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: #1a2035;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        /* Color Columns matching image */
+        .col-p { background-color: #f87171; flex: 1; }
+        .col-u { background-color: #fb923c; flex: 1; }
+        .col-l { background-color: #4ade80; flex: 1; }
+        .col-s { background-color: #38bdf8; flex: 1; }
+        .col-e { background-color: #a78bfa; flex: 1; }
+
+        /* Pulse Wave Line SVG Overlay */
+        .pulse-wave-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Text branding below graphic */
+        .splash-title-text {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .title-ap { color: #3b82f6; }
+        .title-p { color: #f87171; }
+        .title-u { color: #fb923c; }
+        .title-l { color: #4ade80; }
+        .title-s { color: #38bdf8; }
+        .title-e { color: #a78bfa; }
+
+        .splash-subtitle {
+            font-weight: 800;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            margin-bottom: 32px;
+        }
+
+        .sub-p { color: #f87171; }
+        .sub-u { color: #fb923c; }
+        .sub-l { color: #4ade80; }
+        .sub-s { color: #38bdf8; }
+        .sub-e { color: #a78bfa; }
+        .sub-dot { color: #64748b; margin: 0 4px; }
+
+        .splash-start-btn {
+            background-color: #10b981;
+            color: #ffffff;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+        }
+
+        .splash-start-btn:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Admin entry buttons */
+        .splash-admin-btn {
+            margin-top: 16px;
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid #475569;
+            padding: 8px 22px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .splash-admin-btn:hover {
+            color: #ffffff;
+            border-color: #94a3b8;
+        }
+
+        .home-admin-link {
+            align-self: center;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .home-admin-link:hover { color: #334155; }
+
+        /* User Info Input Form Screen */
+        .user-info-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #1e1b4b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            padding: 20px;
+        }
+
+        .user-info-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .user-info-card h2 {
+            font-size: 1.3rem;
+            color: #0f172a;
+            font-weight: 800;
+            text-align: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #3b82f6;
+        }
+
+        /* Admin Login Screen */
+        .admin-login-screen {
+            background-color: #0f172a;
+            z-index: 10000;
+        }
+
+        .admin-login-note {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .admin-login-error {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 8px 10px;
+        }
+
+        /* App Container Layout */
+        .app-container {
+            background: #ffffff;
+            border-radius: 0;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 420px;
+            min-height: 420px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+ 
+        .app-container header {
+            text-align: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+ 
+        .app-container h1 {
+            color: #000000;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+ 
+        .app-definition {
+            color: #475569;
+            font-size: 0.78rem;
+            line-height: 1.35;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .student-logout-btn {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .student-logout-btn:hover { background: #dc2626; }
+        .sync-status {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748b;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .sync-status.error { color: #dc2626; }
+
+        .user-display-tag {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            color: #334155;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+ 
+        /* Home Page Vertical Layout */
+        .home-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 6px 0;
+            flex-grow: 1;
+        }
+ 
+        .module-select-list {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            overflow-x: visible;
+            padding: 4px 2px 10px 2px;
+            flex-grow: 1;
+            align-items: stretch;
+        }
+ 
+        .module-card-btn {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 0;
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            flex: 1 1 0;
+            min-width: 0;
+            height: auto;
+        }
+ 
+        /* Full Color Fill for Side-by-Side Listed Modules */
+        .module-card-btn:nth-child(1) { background-color: #f87171; border-color: #f87171; }
+        .module-card-btn:nth-child(2) { background-color: #fb923c; border-color: #fb923c; }
+        .module-card-btn:nth-child(3) { background-color: #4ade80; border-color: #4ade80; }
+        .module-card-btn:nth-child(4) { background-color: #38bdf8; border-color: #38bdf8; }
+        .module-card-btn:nth-child(5) { background-color: #a78bfa; border-color: #a78bfa; }
+ 
+        .module-card-btn .module-card-title,
+        .module-card-btn .module-card-focus {
+            color: #ffffff;
+        }
+ 
+        .module-card-btn:hover {
+            transform: translateY(-4px);
+            filter: brightness(0.96);
+        }
+ 
+        .module-card-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f172a;
+            text-align: center;
+        }
+ 
+        .module-card-focus {
+            font-size: 0.62rem;
+            color: #64748b;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .module-card-levels {
+            font-size: 0.55rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            background: rgba(15, 23, 42, 0.25);
+            padding: 2px 0;
+            margin-top: 2px;
+        }
+
+        /* Level Selection Screen */
+        .level-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .level-screen-header {
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .level-screen-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        .level-screen-focus {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .level-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .level-btn {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-left: 6px solid #3b82f6;
+            padding: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .level-btn:hover {
+            background: #f8fafc;
+            transform: translateX(3px);
+        }
+
+        .level-btn.done {
+            background: #f0fdf4;
+        }
+
+        .level-num {
+            flex: 0 0 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .level-body {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .level-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #475569;
+        }
+
+        .level-btn.done .level-label { color: #059669; }
+
+        .level-topic {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+ 
+        /* Module Main Interactive View Layout */
+        .module-view {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .module-content-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+            flex-grow: 1;
+        }
+ 
+        /* Horizontal 1-5 Number Tracker */
+        .pulse-tracker-vertical {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            background: #f8fafc;
+            padding: 0;
+            border-radius: 0;
+            border: 3px solid #1e293b;
+            border-left-width: 4px;
+            border-right-width: 4px;
+            width: 100%;
+            height: 64px;
+            overflow: hidden;
+        }
+ 
+        .step-tag {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #94a3b8;
+            flex: 1;
+            height: 100%;
+            border-radius: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-right: 3px solid #1e293b;
+        }
+ 
+        .step-tag:last-child {
+            border-right: none;
+        }
+ 
+        /* Tracker Tag Active Color Themes */
+        #tag-P.active { background-color: #f43f5e; color: #ffffff; box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
+        #tag-U.active { background-color: #fb923c; color: #ffffff; box-shadow: 0 0 10px rgba(251, 146, 60, 0.4); }
+        #tag-L.active { background-color: #22c55e; color: #ffffff; box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+        #tag-S.active { background-color: #0ea5e9; color: #ffffff; box-shadow: 0 0 10px rgba(14, 165, 233, 0.4); }
+        #tag-E.active { background-color: #8b5cf6; color: #ffffff; box-shadow: 0 0 10px rgba(139, 92, 246, 0.4); }
+ 
+        .vertical-stage-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .learning-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+ 
+        .module-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 6px;
+        }
+ 
+        .stage-card {
+            background: #f8fafc;
+            border-top: 5px solid #3b82f6;
+            border-radius: 0;
+            padding: 14px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: border-color 0.3s ease;
+        }
+ 
+        .stage-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #3b82f6;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+ 
+        .stage-body {
+            font-size: 0.92rem;
+            line-height: 1.45;
+            color: #1e293b;
+        }
+ 
+        /* Vertical Stack Options & Textarea Box */
+        .interaction-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+ 
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 0;
+            padding: 20px 12px;
+            font-size: 0.85rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+            font-weight: 500;
+        }
+ 
+        .option-btn:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+ 
+        .option-btn.selected {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+        }
+ 
+        .interaction-area textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 0;
+            font-size: 0.88rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+ 
+        .interaction-area textarea:focus {
+            border-color: #fb923c;
+        }
+ 
+        /* Controls Vertical Alignment */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+        }
+ 
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            background-color: #10b981;
+            color: #ffffff;
+            transition: background 0.2s;
+        }
+ 
+        .action-btn:hover {
+            background-color: #059669;
+        }
+ 
+        .action-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+ 
+        .btn-secondary {
+            background-color: #64748b;
+        }
+ 
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+ 
+        /* Completion Screen & Congratulatory Card */
+        .completion-screen {
+            text-align: center;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .congrats-card {
+            background-color: #f8fafc;
+            border: 3px solid #10b981;
+            padding: 20px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .congrats-badge {
+            background-color: #1e293b;
+            color: #10b981;
+            font-size: 2rem;
+            font-weight: 900;
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .congrats-heading {
+            color: #0f172a;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .congrats-subtext {
+            color: #059669;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+ 
+        .completion-screen p {
+            color: #475569;
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           ADMIN PORTAL (Teacher Records)
+           ========================================= */
+        .admin-portal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            z-index: 10001;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .admin-portal .dashboard-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 1100px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 24px;
+        }
+
+        .admin-portal .admin-header {
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-portal .brand-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        .admin-portal .brand-subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .admin-portal .header-right {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .admin-portal .teacher-badge {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .admin-portal .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .admin-portal .stat-card {
+            padding: 16px;
+            border-left: 5px solid #3b82f6;
+            background: #f8fafc;
+        }
+
+        .admin-portal .stat-card:nth-child(1) { border-left-color: #f87171; }
+        .admin-portal .stat-card:nth-child(2) { border-left-color: #fb923c; }
+        .admin-portal .stat-card:nth-child(3) { border-left-color: #4ade80; }
+        .admin-portal .stat-card:nth-child(4) { border-left-color: #38bdf8; }
+
+        .admin-portal .stat-num {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .admin-portal .stat-label {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .admin-portal .controls-card {
+            background: #f1f5f9;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .admin-portal .controls-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-portal .input-field,
+        .admin-portal .select-field {
+            padding: 10px 12px;
+            border: 2px solid #cbd5e1;
+            font-size: 0.88rem;
+            outline: none;
+            flex: 1;
+            min-width: 150px;
+            background: #ffffff;
+        }
+
+        .admin-portal .input-field:focus,
+        .admin-portal .select-field:focus {
+            border-color: #3b82f6;
+        }
+
+        .admin-portal .btn {
+            padding: 10px 20px;
+            border: none;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .admin-portal .btn-primary { background-color: #10b981; color: white; }
+        .admin-portal .btn-primary:hover { background-color: #059669; }
+
+        .admin-portal .btn-dark { background-color: #0f172a; color: white; }
+        .admin-portal .btn-dark:hover { background-color: #334155; }
+
+        .admin-portal .btn-export { background-color: #3b82f6; color: white; }
+        .admin-portal .btn-export:hover { background-color: #2563eb; }
+
+        .admin-portal .btn-refresh { background-color: #0ea5e9; color: white; }
+        .admin-portal .btn-refresh:hover { background-color: #0284c7; }
+
+        .admin-portal .btn-danger { background-color: #ef4444; color: white; }
+        .admin-portal .btn-danger:hover { background-color: #dc2626; }
+        .admin-portal .btn-danger:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+
+        .admin-portal .bulk-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            padding: 10px 12px;
+        }
+
+        .admin-portal .bulk-bar-note { font-size: 0.78rem; font-weight: 700; color: #991b1b; }
+        .admin-portal .bulk-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .admin-portal th.check-col, .admin-portal td.check-col { width: 36px; text-align: center; }
+        .admin-portal .sp-del { margin: 0; align-self: flex-start; }
+
+        .admin-portal .btn-logout { background-color: #ef4444; color: white; }
+        .admin-portal .btn-logout:hover { background-color: #dc2626; }
+
+        .admin-portal .table-container {
+            overflow-x: auto;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* View tabs (Lahat ng Rekord / Ayon sa Mag-aaral) */
+        .admin-portal .view-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            border-bottom: 3px solid #0f172a;
+        }
+
+        .admin-portal .view-tab {
+            padding: 10px 18px;
+            border: none;
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .admin-portal .view-tab.active {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        /* Group header rows in the records table */
+        .admin-portal tr.group-row td {
+            background: #e2e8f0;
+            font-weight: 800;
+            color: #0f172a;
+            font-size: 0.82rem;
+            padding: 8px 14px;
+        }
+
+        .admin-portal .group-chip,
+        .admin-portal .sp-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.8rem;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .admin-portal .group-topic {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .admin-portal .group-count {
+            float: right;
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        /* Student progress view */
+        .admin-portal .sp-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .admin-portal .sp-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-portal .sp-swatch {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+        }
+
+        .admin-portal .sp-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+            gap: 14px;
+        }
+
+        .admin-portal .sp-card {
+            border: 2px solid #e2e8f0;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #ffffff;
+        }
+
+        .admin-portal .sp-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .admin-portal .sp-name {
+            font-weight: 800;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .admin-portal .sp-class {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .admin-portal .sp-count {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .admin-portal .sp-count small {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .admin-portal .sp-bar {
+            height: 8px;
+            background: #e2e8f0;
+        }
+
+        .admin-portal .sp-bar > div {
+            height: 100%;
+            background: #10b981;
+        }
+
+        .admin-portal .sp-grid {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+
+        .admin-portal .sp-grid th,
+        .admin-portal .sp-grid td {
+            padding: 3px;
+            border: none;
+            text-align: center;
+        }
+
+        .admin-portal .sp-grid th {
+            font-size: 0.68rem;
+            color: #64748b;
+            font-weight: 800;
+            background: none;
+        }
+
+        .admin-portal .sp-grid thead { background: none; }
+
+        .admin-portal .sp-grid td:first-child {
+            text-align: left;
+            white-space: nowrap;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .admin-portal .sp-grid tbody tr:nth-child(even),
+        .admin-portal .sp-grid tbody tr:hover { background: none; }
+
+        .admin-portal .sp-cell {
+            width: 100%;
+            min-width: 52px;
+            padding: 7px 4px;
+            border: 2px solid transparent;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .admin-portal .sp-cell.c-complete { background: #dcfce7; color: #166534; }
+        .admin-portal .sp-cell.c-revision { background: #fef3c7; color: #92400e; }
+        .admin-portal .sp-cell.c-review { background: #e0e7ff; color: #3730a3; }
+        .admin-portal .sp-cell.c-none { background: #f1f5f9; color: #94a3b8; cursor: default; }
+        .admin-portal .sp-cell.target { border-color: #0f172a; }
+        .admin-portal .sp-cell:not(.c-none):hover { filter: brightness(0.95); }
+
+        .admin-portal .sp-foot {
+            font-size: 0.75rem;
+            color: #475569;
+            font-weight: 700;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 8px;
+        }
+
+        .admin-portal .sp-empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .admin-portal table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .admin-portal thead {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .admin-portal th,
+        .admin-portal td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .admin-portal tbody tr:nth-child(even) { background-color: #f8fafc; }
+        .admin-portal tbody tr:hover { background-color: #f1f5f9; }
+
+        .admin-portal .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-weight: 800;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+        }
+
+        .admin-portal .status-complete { background-color: #dcfce7; color: #166534; }
+        .admin-portal .status-pending { background-color: #fef3c7; color: #92400e; }
+        .admin-portal .status-review { background-color: #e0e7ff; color: #3730a3; }
+
+        .admin-portal .btn-action {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .admin-portal .btn-view { background-color: #e0f2fe; color: #0369a1; }
+        .admin-portal .btn-delete { background-color: #fee2e2; color: #991b1b; }
+
+        .admin-portal .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10002;
+            padding: 16px;
+        }
+
+        .admin-portal .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .admin-portal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .admin-portal .modal-close-btn {
+            border: none;
+            background: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .admin-portal .modal-divider {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .admin-portal .modal-score-hint {
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+
+        .admin-portal .answer-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-top: 4px;
+            white-space: pre-wrap;
+        }
+
+        .admin-portal .answer-item {
+            border-bottom: 1px dashed #cbd5e1;
+            padding: 6px 0;
+        }
+
+        .admin-portal .answer-item:last-child { border-bottom: none; }
+
+        .admin-portal .answer-stage {
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        .admin-portal .answer-question {
+            font-size: 0.78rem;
+            font-style: italic;
+            color: #64748b;
+            margin: 2px 0 4px;
+        }
+
+        .admin-portal .answer-correct { color: #166534; font-weight: 800; }
+        .admin-portal .answer-wrong { color: #991b1b; font-weight: 800; }
+
+        .admin-portal .pulse-label {
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: #3b82f6;
+        }
+
+        .admin-portal .modal-score-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .admin-portal .modal-score-row input {
+            width: 120px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        .admin-portal #teacherNotes {
+            width: 100%;
+            height: 80px;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+        .section-heading {
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .admin-section-heading {
+            font-size: 0.95rem;
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .controls-row-filter {
+            margin-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 10px;
+        }
+
+        .completion-encouragement {
+            margin-bottom: 16px;
+        }
+
+        .empty-table-cell {
+            text-align: center;
+            color: #94a3b8;
+            padding: 20px;
+        }
+ 
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. Splash / Loading Screen Overlay -->
+<div id="splashScreen" class="splash-screen">
+    <div class="splash-graphic-container">
+        <div class="splash-card">
+            <div class="splash-badge">AP</div>
+            <div class="col-p"></div>
+            <div class="col-u"></div>
+            <div class="col-l"></div>
+            <div class="col-s"></div>
+            <div class="col-e"></div>
+            <svg class="pulse-wave-svg" viewBox="0 0 200 200" preserveAspectRatio="none">
+                <path d="M 0,100 L 70,100 L 85,50 L 100,140 L 115,80 L 130,115 L 145,100 L 200,100" 
+                      fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+    </div>
+    
+    <div class="splash-title-text">
+        <span class="title-ap">AP</span> <span class="title-p">P</span><span class="title-u">U</span><span class="title-l">L</span><span class="title-s">S</span><span class="title-e">E</span>
+    </div>
+
+    <div class="splash-subtitle">
+        <span class="sub-p">PROBE</span><span class="sub-dot">•</span><span class="sub-u">UNDERSTAND</span><span class="sub-dot">•</span><span class="sub-l">LINK</span><span class="sub-dot">•</span><span class="sub-s">SOLVE</span><span class="sub-dot">•</span><span class="sub-e">EXPLAIN</span>
+    </div>
+
+    <button type="button" class="splash-start-btn" onclick="dismissSplash()">MAGPATULOY</button>
+    <button type="button" class="splash-admin-btn" onclick="openAdminLogin()">🔒 ADMIN / GURO</button>
+</div>
+
+<!-- 2. User Info Registration Screen -->
+<div id="userInfoScreen" class="user-info-screen hidden">
+    <div class="user-info-card">
+        <h2>IMPORMASYON NG MAG-AARAL</h2>
+        <div class="input-group">
+            <label for="studentName">Buong Pangalan:</label>
+            <input type="text" id="studentName" placeholder="hal. Juan Dela Cruz" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="studentGrade">Baitang (Grade Level):</label>
+            <input type="text" id="studentGrade" placeholder="hal. Grade 10" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="studentSection">Pangkat (Section):</label>
+            <input type="text" id="studentSection" placeholder="hal. Rizal" autocomplete="off">
+        </div>
+        <button type="button" class="action-btn" id="studentLoginBtn" onclick="submitUserInfo()">PUMASOK SA MODYUL</button>
+    </div>
+</div>
+
+<!-- 3. Admin Login Screen (Teacher Name + Password) -->
+<div id="adminLoginScreen" class="user-info-screen admin-login-screen hidden">
+    <div class="user-info-card">
+        <h2>🔒 ADMIN LOGIN</h2>
+        <p class="admin-login-note">Para lamang sa guro. Ilagay ang iyong pangalan at ang password ng admin upang mabuksan ang Teacher Records.</p>
+        <div class="input-group">
+            <label for="adminName">Pangalan ng Guro:</label>
+            <input type="text" id="adminName" placeholder="hal. Gng. Reyes" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="adminPassword">Password:</label>
+            <input type="password" id="adminPassword" placeholder="••••••••" autocomplete="off">
+        </div>
+        <div id="adminLoginError" class="admin-login-error hidden"></div>
+        <button type="button" class="action-btn" onclick="submitAdminLogin()">PUMASOK BILANG ADMIN</button>
+        <button type="button" class="action-btn btn-secondary" onclick="cancelAdminLogin()">Bumalik</button>
+    </div>
+</div>
+
+<!-- 4. Main App Container -->
+<div class="app-container">
+    <header>
+        <h1>AP-PULSE</h1>
+        <p class="app-definition">
+            Activating Perspectives, Pursuing Understanding, Logic, and Social Evaluation
+        </p>
+    </header>
+
+    <!-- User Profile Header Banner -->
+    <div id="userDisplayTag" class="user-display-tag hidden">
+        <span id="displayNameText">Mag-aaral: -</span>
+        <span id="displayClassText">Baitang & Pangkat: -</span>
+        <button type="button" class="student-logout-btn" onclick="logoutStudent()">Mag-logout</button>
+    </div>
+ 
+    <!-- Vertical Home View Container -->
+    <div id="homeScreen" class="home-screen">
+        <h3 class="section-heading">Pumili ng Modyul sa Pagkatuto:</h3>
+        <div class="module-select-list" id="moduleSelectList"></div>
+        <button type="button" class="home-admin-link" onclick="openAdminLogin()">🔒 Admin Portal (Guro)</button>
+    </div>
+
+    <!-- Level Selection Screen -->
+    <div id="levelScreen" class="level-screen hidden">
+        <div class="level-screen-header">
+            <div class="level-screen-title" id="levelModuleTitle">P - Probe</div>
+            <div class="level-screen-focus" id="levelModuleFocus">-</div>
+        </div>
+        <h3 class="section-heading">Pumili ng Level:</h3>
+        <div class="level-list" id="levelList"></div>
+        <div class="controls">
+            <button type="button" class="action-btn btn-secondary" onclick="goHome()">Bumalik sa Home</button>
+        </div>
+    </div>
+ 
+    <!-- Active Vertical Module View -->
+    <div id="moduleView" class="module-view hidden">
+        
+        <div class="module-info">
+            <span id="moduleName">Module 1</span>
+            <span id="stageName">Probe</span>
+        </div>
+ 
+        <div class="module-content-grid">
+            <!-- Horizontal Tracker Bar: 1 to 5 Numbering -->
+            <div class="pulse-tracker-vertical">
+                <span class="step-tag" id="tag-P">1</span>
+                <span class="step-tag" id="tag-U">2</span>
+                <span class="step-tag" id="tag-L">3</span>
+                <span class="step-tag" id="tag-S">4</span>
+                <span class="step-tag" id="tag-E">5</span>
+            </div>
+ 
+            <!-- Learning and Interaction Column -->
+            <div class="vertical-stage-area">
+                <div id="learningArea" class="learning-area">
+                    <div class="stage-card" id="stageCard">
+                        <div class="stage-title" id="cognitiveFocus">Pangunahing Pokus: Interpretation</div>
+                        <div class="stage-body" id="stageContent">Loading content...</div>
+                    </div>
+ 
+                    <div class="interaction-area" id="interactionArea"></div>
+                </div>
+            </div>
+        </div>
+ 
+        <div class="controls" id="controlBar">
+            <button type="button" class="action-btn" id="nextStepBtn" onclick="advanceStep()">Magpatuloy</button>
+            <button type="button" class="action-btn btn-secondary" onclick="goLevels()">Bumalik sa mga Level</button>
+        </div>
+    </div>
+
+    <!-- Completion Screen -->
+    <div id="completionArea" class="completion-screen hidden">
+        <div class="congrats-card">
+            <div class="congrats-badge">✓</div>
+            <div class="congrats-subtext">PAGBATI!</div>
+            <div class="congrats-heading" id="congratsHeading">MAHUSAY NA PAGGANAP!</div>
+            <p id="completionSummary">Matagumpay mong natapos ang modyul na ito sa AP-PULSE.</p>
+            <p id="saveStatus" class="sync-status"></p>
+        </div>
+
+        <p class="completion-encouragement">Ipagpatuloy ang pag-aaral upang lalong mapalawak ang iyong kaalaman at kritikal na pag-iisip.</p>
+
+        <div class="controls">
+            <button type="button" class="action-btn" id="nextModuleBtn" onclick="nextModule()">Susunod na Level</button>
+            <button type="button" class="action-btn btn-secondary" onclick="goLevels()">Pumili ng Level</button>
+            <button type="button" class="action-btn btn-secondary" onclick="goHome()">Pangunahing Menu</button>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Admin Portal: Teacher Records -->
+<div id="adminPortal" class="admin-portal hidden">
+    <div class="dashboard-container">
+        <div class="admin-header">
+            <div>
+                <div class="brand-title">AP-PULSE TEACHER PORTAL</div>
+                <div class="brand-subtitle">Student Performance & Response Management System</div>
+            </div>
+            <div class="header-right">
+                <div class="teacher-badge" id="adminTeacherBadge">👨‍🏫 Portal ng Guro</div>
+                <button type="button" class="btn btn-refresh" onclick="refreshRecords()">↻ I-refresh</button>
+                <button type="button" class="btn btn-logout" onclick="logoutAdmin()">Mag-logout</button>
+            </div>
+        </div>
+
+        <!-- Overview Summary Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-num" id="totalStudents">0</div>
+                <div class="stat-label">Kabuuang Mag-aaral</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="completedModules">0</div>
+                <div class="stat-label">Natapos na Modyul</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="avgScore">0%</div>
+                <div class="stat-label">Pangkalahatang Marka</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="pendingReviews">0</div>
+                <div class="stat-label">Para sa Pagmamarka</div>
+            </div>
+        </div>
+
+        <!-- Controls for Adding Entry & Filtering -->
+        <div class="controls-card">
+            <h3 class="admin-section-heading">MAGTALÂ NG BAGONG REKORD:</h3>
+            <div class="controls-row">
+                <input type="text" id="addName" class="input-field" placeholder="Pangalan ng Mag-aaral">
+                <input type="text" id="addClass" class="input-field" placeholder="Baitang at Pangkat (hal. 10-Rizal)">
+                <select id="addModule" class="select-field">
+                    <option value="Module 1: Probe">Module 1: P - Probe</option>
+                    <option value="Module 2: Understand">Module 2: U - Understand</option>
+                    <option value="Module 3: Link">Module 3: L - Link</option>
+                    <option value="Module 4: Solve">Module 4: S - Solve</option>
+                    <option value="Module 5: Explain">Module 5: E - Explain</option>
+                </select>
+                <select id="addLevel" class="select-field">
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                </select>
+                <input type="number" id="addScore" class="input-field" placeholder="Iskor (0-100)" max="100" min="0">
+                <button type="button" class="btn btn-primary" onclick="addRecord()">+ Idagdag</button>
+            </div>
+
+            <div class="controls-row controls-row-filter">
+                <input type="text" id="searchInput" class="input-field" placeholder="Maghanap ng Mag-aaral..." onkeyup="filterRecords()">
+                <select id="filterModule" class="select-field" onchange="filterRecords()">
+                    <option value="ALL">Lahat ng Modyul</option>
+                    <option value="Module 1: Probe">Module 1: Probe</option>
+                    <option value="Module 2: Understand">Module 2: Understand</option>
+                    <option value="Module 3: Link">Module 3: Link</option>
+                    <option value="Module 4: Solve">Module 4: Solve</option>
+                    <option value="Module 5: Explain">Module 5: Explain</option>
+                </select>
+                <select id="filterLevel" class="select-field" onchange="filterRecords()">
+                    <option value="ALL">Lahat ng Level</option>
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                </select>
+                <select id="sortRecords" class="select-field" onchange="filterRecords()">
+                    <option value="module">Ayusin: Ayon sa Modyul at Level</option>
+                    <option value="name">Ayusin: Ayon sa Pangalan</option>
+                    <option value="recent">Ayusin: Pinakabagong Natapos</option>
+                    <option value="score">Ayusin: Pinakamataas na Marka</option>
+                </select>
+                <select id="sortStudents" class="select-field hidden" onchange="filterRecords()">
+                    <option value="most">Ayusin: Pinakamaraming Natapos</option>
+                    <option value="least">Ayusin: Pinakakaunting Natapos</option>
+                    <option value="name">Ayusin: Ayon sa Pangalan</option>
+                    <option value="class">Ayusin: Ayon sa Baitang at Pangkat</option>
+                </select>
+                <select id="filterProgress" class="select-field hidden" onchange="filterRecords()">
+                    <option value="ALL">Lahat ng Mag-aaral</option>
+                    <option value="done">Natapos na ang napiling Modyul/Level</option>
+                    <option value="notdone">Hindi pa natatapos ang napiling Modyul/Level</option>
+                </select>
+                <button type="button" class="btn btn-export" onclick="exportCSV()">📁 Export to CSV</button>
+            </div>
+        </div>
+
+        <!-- View switcher -->
+        <div class="view-tabs">
+            <button type="button" class="view-tab active" id="tabList" onclick="setRecordsView('list')">📋 Lahat ng Rekord</button>
+            <button type="button" class="view-tab" id="tabStudents" onclick="setRecordsView('students')">👤 Progreso Ayon sa Mag-aaral</button>
+        </div>
+
+        <!-- Student Progress View -->
+        <div id="studentProgressView" class="hidden">
+            <div class="sp-legend">
+                <span><i class="sp-swatch" style="background:#dcfce7"></i>Kumpleto (85+)</span>
+                <span><i class="sp-swatch" style="background:#fef3c7"></i>May Rebisyon</span>
+                <span><i class="sp-swatch" style="background:#e0e7ff"></i>Para sa Pagmamarka (✎)</span>
+                <span><i class="sp-swatch" style="background:#f1f5f9"></i>Hindi pa natatapos (—)</span>
+            </div>
+            <div class="sp-list" id="studentProgressList"></div>
+        </div>
+
+        <!-- Bulk delete bar -->
+        <div class="bulk-bar" id="bulkBar">
+            <span class="bulk-bar-note">Pumili ng mga rekord sa talahanayan upang burahin nang sabay-sabay.</span>
+            <div class="bulk-bar-actions">
+                <button type="button" class="btn btn-danger" id="deleteSelectedBtn" onclick="deleteSelected()" disabled>🗑 Burahin ang Napili (0)</button>
+                <button type="button" class="btn btn-danger" id="deleteVisibleBtn" onclick="deleteAllVisible()" disabled>🗑 Burahin Lahat ng Nasa Filter (0)</button>
+            </div>
+        </div>
+
+        <!-- Student Records Table -->
+        <div class="table-container" id="recordsTableView">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="check-col"><input type="checkbox" id="selectAllRows" title="Piliin lahat" onchange="toggleSelectAll(this.checked)"></th>
+                        <th>Mag-aaral</th>
+                        <th>Baitang at Pangkat</th>
+                        <th>Modyul</th>
+                        <th>Level</th>
+                        <th>Marka / Iskor</th>
+                        <th>Status</th>
+                        <th>Aksyon</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Dialog for Viewing Detailed Student Response -->
+    <div id="viewModal" class="modal hidden" onclick="handleModalBackdropClick(event)">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalStudentName">Detalye ng Sagot</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal()">✕</button>
+            </div>
+            
+            <div>
+                <p><strong>Baitang at Pangkat:</strong> <span id="modalClass">-</span></p>
+                <p><strong>Modyul:</strong> <span id="modalModule">-</span></p>
+                <p><strong>Level / Paksa:</strong> <span id="modalLevel">-</span></p>
+                <p><strong>Inilagay na Marka:</strong> <span id="modalScore">-</span></p>
+            </div>
+
+            <hr class="modal-divider">
+
+            <div>
+                <div class="pulse-label">MGA SAGOT NG MAG-AARAL:</div>
+                <div class="answer-box" id="modalTextAnswer">Walang nakatalang nakasulat na sagot.</div>
+            </div>
+
+            <div>
+                <div class="pulse-label">MARKA / ISKOR (0-100):</div>
+                <div class="modal-score-row">
+                    <input type="number" id="modalScoreInput" min="0" max="100" placeholder="hal. 90">
+                    <span class="modal-score-hint">Ilagay o baguhin ang marka ng mag-aaral.</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="pulse-label">PUNTO / KOMENTO NG GURO:</div>
+                <textarea id="teacherNotes" placeholder="Maglagay ng feedback para sa mag-aaral..."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-dark" onclick="closeModal()">Isara at I-save</button>
+        </div>
+    </div>
+</div>
+ 
+<script>
+    const STUDENT_SESSION_KEY = "apPulseStudent";
+
+    let studentInfo = null;
+
+    // ============================================================
+    // ADMIN PASSWORD (para sa offline/local mode). PALITAN ITO!
+    // ============================================================
+    const LOCAL_ADMIN_PASSWORD = "admin123";
+    const LOCAL_DB_KEY = "apPulseRecords";
+
+    function httpError(msg, status) {
+        const err = new Error(msg);
+        err.status = status;
+        return err;
+    }
+
+    function localLoadRecords() {
+        try { return JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || "[]"); } catch (e) { return []; }
+    }
+
+    function localSaveRecords(list) {
+        try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(list)); }
+        catch (e) { throw httpError("Hindi ma-save sa browser storage.", 500); }
+    }
+
+    // Local (browser-storage) backend. Ginagamit kapag walang server (hal. binuksan ang file nang direkta).
+    function localApi(path, options = {}) {
+        const method = (options.method || "GET").toUpperCase();
+        const url = new URL(path, "http://local.invalid");
+        const route = url.pathname;
+        const body = options.body ? JSON.parse(options.body) : {};
+        const pw = (options.headers || {})["x-admin-password"];
+        const requireAdmin = () => {
+            if (pw !== LOCAL_ADMIN_PASSWORD) throw httpError("Mali ang password.", 401);
+        };
+        const sameStudent = (r, name, cls) =>
+            studentGroupKey(r.name, r.className) === studentGroupKey(name, cls);
+
+        if (route === "/api/admin/login" && method === "POST") {
+            requireAdmin();
+            return { ok: true };
+        }
+
+        if (route === "/api/student/progress" && method === "GET") {
+            const name = url.searchParams.get("name");
+            const cls = url.searchParams.get("className");
+            const progress = localLoadRecords()
+                .filter(r => sameStudent(r, name, cls))
+                .map(r => ({ module: r.module, level: r.level }));
+            return { progress };
+        }
+
+        if (route === "/api/student/submit" && method === "POST") {
+            const list = localLoadRecords();
+            const now = new Date().toISOString();
+            const idx = list.findIndex(r =>
+                sameStudent(r, body.name, body.className) &&
+                r.module === body.module && Number(r.level) === Number(body.level));
+            const rec = {
+                id: idx >= 0 ? list[idx].id : String(Date.now()) + Math.floor(Math.random() * 1000),
+                name: body.name,
+                className: body.className,
+                module: body.module,
+                level: Number(body.level),
+                topic: body.topic,
+                score: body.score,
+                status: body.status,
+                uAnswer: body.uAnswer,
+                answers: body.answers,
+                notes: idx >= 0 ? (list[idx].notes || "") : "",
+                createdAt: idx >= 0 ? list[idx].createdAt : now,
+                updatedAt: now
+            };
+            if (idx >= 0) list[idx] = rec; else list.push(rec);
+            localSaveRecords(list);
+            return { ok: true, record: rec };
+        }
+
+        if (route === "/api/admin/records" && method === "GET") {
+            requireAdmin();
+            return { records: localLoadRecords() };
+        }
+
+        if (route === "/api/admin/records" && method === "POST") {
+            requireAdmin();
+            const list = localLoadRecords();
+            const now = new Date().toISOString();
+            const score = Number(body.score);
+            const rec = {
+                id: String(Date.now()) + Math.floor(Math.random() * 1000),
+                name: body.name,
+                className: body.className,
+                module: body.module,
+                level: Number(body.level),
+                topic: body.topic || "",
+                score,
+                status: statusFromScore(score),
+                uAnswer: "(Manu-manong idinagdag ng guro)",
+                answers: [],
+                notes: "",
+                createdAt: now,
+                updatedAt: now
+            };
+            list.push(rec);
+            localSaveRecords(list);
+            return { ok: true, record: rec };
+        }
+
+        if (route === "/api/admin/records/bulk-delete" && method === "POST") {
+            requireAdmin();
+            const gone = new Set((body.ids || []).map(String));
+            const list = localLoadRecords();
+            const keep = list.filter(r => !gone.has(String(r.id)));
+            localSaveRecords(keep);
+            return { ok: true, deleted: list.length - keep.length };
+        }
+
+        const m = route.match(/^\/api\/admin\/records\/(.+)$/);
+        if (m) {
+            requireAdmin();
+            const id = decodeURIComponent(m[1]);
+            const list = localLoadRecords();
+            const idx = list.findIndex(r => String(r.id) === id);
+            if (idx < 0) throw httpError("Hindi nahanap ang rekord.", 404);
+            if (method === "DELETE") {
+                list.splice(idx, 1);
+                localSaveRecords(list);
+                return { ok: true };
+            }
+            if (method === "PATCH") {
+                const rec = list[idx];
+                if (typeof body.notes === "string") rec.notes = body.notes;
+                if (body.score !== undefined && body.score !== null) {
+                    rec.score = Number(body.score);
+                    rec.status = statusFromScore(rec.score);
+                }
+                rec.updatedAt = new Date().toISOString();
+                localSaveRecords(list);
+                return { ok: true, record: rec };
+            }
+        }
+
+        throw httpError("Hindi kilalang request.", 404);
+    }
+
+    let lastApiWasLocal = false;
+
+    async function api(path, options = {}) {
+        const opts = {
+            ...options,
+            headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        };
+
+        // Subukan muna ang totoong server; kung wala (file:// o static hosting), gamitin ang local mode.
+        let res = null;
+        let data = null;
+        try {
+            if (location.protocol !== "file:") {
+                res = await fetch(path, opts);
+                const ct = res.headers.get("content-type") || "";
+                if (ct.includes("application/json")) data = await res.json().catch(() => null);
+            }
+        } catch (e) {
+            res = null;
+        }
+
+        const serverAvailable = res && data !== null && ![404, 405, 501].includes(res.status);
+        if (!serverAvailable) {
+            lastApiWasLocal = true;
+            return localApi(path, opts);
+        }
+        lastApiWasLocal = false;
+        if (!res.ok) {
+            throw httpError(data.error || `Request failed (${res.status})`, res.status);
+        }
+        return data;
+    }
+
+    function studentClassName() {
+        return studentInfo ? `${studentInfo.grade} - ${studentInfo.section}` : "";
+    }
+
+    function dismissSplash() {
+        document.getElementById("splashScreen").classList.add("hidden");
+        if (!studentInfo) document.getElementById("userInfoScreen").classList.remove("hidden");
+    }
+
+    function showStudentBanner() {
+        document.getElementById("displayNameText").textContent = `👤 ${studentInfo.name}`;
+        document.getElementById("displayClassText").textContent = `🏫 ${studentInfo.grade} - ${studentInfo.section}`;
+        document.getElementById("userDisplayTag").classList.remove("hidden");
+    }
+
+    async function loadStudentProgress() {
+        if (!studentInfo) return;
+        try {
+            const params = new URLSearchParams({ name: studentInfo.name, className: studentClassName() });
+            const data = await api(`/api/student/progress?${params}`);
+            completedLevels.clear();
+            (data.progress || []).forEach(p => {
+                const mIdx = modules.findIndex(m => m.recordName === p.module);
+                if (mIdx >= 0) completedLevels.add(`${mIdx}-${Number(p.level) - 1}`);
+            });
+            if (!levelScreenEl.classList.contains("hidden")) renderLevelList();
+        } catch (e) {
+            console.warn("Hindi ma-load ang progreso:", e);
+        }
+    }
+
+    async function submitUserInfo() {
+        const name = document.getElementById("studentName").value.trim();
+        const grade = document.getElementById("studentGrade").value.trim();
+        const section = document.getElementById("studentSection").value.trim();
+
+        if (!name || !grade || !section) {
+            alert("Paki-punan ang lahat ng impormasyon bago magpatuloy.");
+            return;
+        }
+
+        studentInfo = { name, grade, section };
+        try { localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(studentInfo)); } catch (e) {}
+
+        showStudentBanner();
+        const btn = document.getElementById("studentLoginBtn");
+        btn.disabled = true;
+        btn.textContent = "NILO-LOAD ANG PROGRESO...";
+        await loadStudentProgress();
+        btn.disabled = false;
+        btn.textContent = "PUMASOK SA MODYUL";
+
+        document.getElementById("userInfoScreen").classList.add("hidden");
+        goHome();
+    }
+
+    function logoutStudent() {
+        if (!confirm("Mag-logout? Nakatago ang iyong progreso at makikita muli kapag nag-login ka gamit ang parehong pangalan, baitang at pangkat.")) return;
+        studentInfo = null;
+        try { localStorage.removeItem(STUDENT_SESSION_KEY); } catch (e) {}
+        completedLevels.clear();
+        currentAnswers = [];
+        document.getElementById("userDisplayTag").classList.add("hidden");
+        ["studentName", "studentGrade", "studentSection"].forEach(id => document.getElementById(id).value = "");
+        goHome();
+        document.getElementById("userInfoScreen").classList.remove("hidden");
+    }
+
+    const stageColors = {
+        P: "#f43f5e",
+        U: "#fb923c",
+        L: "#22c55e",
+        S: "#0ea5e9",
+        E: "#8b5cf6"
+    };
+
+    const C = (content, options, correct) => ({ type: "choice", content, options, correct });
+    const T = (content) => ({ type: "text", content });
+
+    const moduleColors = { P: "#f87171", U: "#fb923c", L: "#4ade80", S: "#38bdf8", E: "#a78bfa" };
+
+    const modules = [
+        {
+            id: 1,
+            letter: "P",
+            title: "P - Probe",
+            focus: "Pagtuklas at Pagsisiyasat",
+            recordName: "Module 1: Probe",
+            levels: [
+                {
+                    topic: "Paglaganap ng Maling Impormasyon at Disimpormasyon sa Social Media",
+                    questions: [
+                        C("Ano ang pagkakaiba ng misinformation at disinformation?", [
+                            "Pareho lamang sila at walang pagkakaiba.",
+                            "Ang misinformation ay maling impormasyong naipakalat nang hindi sinasadya, habang ang disinformation ay sinadyang ipakalat upang manlinlang.",
+                            "Ang disinformation ay laging totoo ngunit kulang lamang sa detalye."
+                        ], 1),
+                        C("Nakakita ka ng post: 'BREAKING: Walang pasok bukas sa buong bansa!' na walang nakalagay na pinagmulan. Ano ang unang dapat mong gawin?", [
+                            "I-share agad sa lahat ng group chat upang malaman ng iba.",
+                            "Suriin muna sa opisyal na pahina ng DepEd o ng lokal na pamahalaan bago maniwala o magbahagi.",
+                            "Paniwalaan agad dahil marami nang nag-share nito."
+                        ], 1),
+                        C("Bakit mabilis kumalat ang maling impormasyon sa social media?", [
+                            "Dahil itinatampok ng mga algorithm ang mga post na maraming reaksiyon, at kadalasang mas nakakukuha ng atensiyon ang nakagugulat na balita.",
+                            "Dahil lahat ng post sa social media ay sinusuri muna ng pamahalaan bago ilabas.",
+                            "Dahil kakaunti lamang ang gumagamit ng social media sa bansa."
+                        ], 0),
+                        C("Alin ang palatandaan na maaaring pekeng balita ang isang artikulo?", [
+                            "May malinaw na may-akda, petsa, at mga mapagkakatiwalaang sanggunian.",
+                            "Iniulat din ito ng iba pang kilala at mapagkakatiwalaang news organization.",
+                            "Labis na emosyonal o nakagugulat ang pamagat, walang petsa o may-akda, at kakaiba ang website."
+                        ], 2),
+                        C("Ano ang posibleng epekto ng malawakang disimpormasyon sa isang demokratikong lipunan?", [
+                            "Nagiging mas matalino ang pagpapasya ng mga botante.",
+                            "Nalilinlang ang mamamayan, lumalalim ang pagkakahati-hati, at humihina ang tiwala sa mga institusyon.",
+                            "Wala itong epekto dahil hindi naniniwala ang tao sa social media."
+                        ], 1)
+                    ]
+                },
+                {
+                    topic: "Mga Suliraning Pangkapaligiran sa Pamayanan: Sanhi at Epekto",
+                    questions: [
+                        C("Alin ang pangunahing sanhi ng pagbabara ng mga kanal at estero sa maraming pamayanan sa lungsod?", [
+                            "Maling pagtatapon ng basura, lalo na ng plastik.",
+                            "Pagdami ng mga puno sa tabi ng kalsada.",
+                            "Malakas na ihip ng hangin tuwing tag-araw."
+                        ], 0),
+                        C("Ano ang epekto ng illegal logging o labis na pagputol ng mga puno sa kabundukan?", [
+                            "Lalong lumalamig ang klima ng pamayanan.",
+                            "Pagguho ng lupa at mabilis na pagbaha dahil wala nang ugat na humahawak sa lupa at sumisipsip ng tubig.",
+                            "Pagdami ng mga hayop sa kagubatan."
+                        ], 1),
+                        C("Sitwasyon: Makapal ang usok mula sa mga sasakyan, pabrika, at pagsusunog ng basura sa inyong lugar. Anong suliraning pangkapaligiran ito?", [
+                            "Polusyon sa tubig.",
+                            "Pagguho ng lupa (soil erosion).",
+                            "Polusyon sa hangin na maaaring magdulot ng sakit sa baga at paghinga."
+                        ], 2),
+                        C("Bakit nagiging sanhi ng polusyon sa ilog ang pagtatapon ng dumi mula sa kabahayan at pabrika nang walang tamang treatment?", [
+                            "Dahil nakalalason ito sa mga isda at iba pang buhay sa tubig at nagpaparumi sa tubig na ginagamit ng tao.",
+                            "Dahil nagiging mas malinis ang tubig kapag nahahaluan ng dumi.",
+                            "Dahil dumarami ang isda kapag maraming dumi sa ilog."
+                        ], 0),
+                        C("Alin ang pinakamahusay na naglalarawan sa ugnayan ng tao at mga suliraning pangkapaligiran?", [
+                            "Ang kalikasan lamang ang sanhi ng lahat ng suliraning pangkapaligiran.",
+                            "Maraming suliraning pangkapaligiran ang bunga ng gawain ng tao, kaya may pananagutan din ang tao sa paglutas nito.",
+                            "Walang magagawa ang tao upang malutas ang mga suliraning ito."
+                        ], 1)
+                    ]
+                },
+                {
+                    topic: "Mga Hamon na Kinakaharap ng mga Kabataang Pilipino sa Kasalukuyan",
+                    questions: [
+                        C("Alin ang itinuturing na hamon sa kalusugang pangkaisipan (mental health) ng kabataan ngayon?", [
+                            "Labis na pressure sa pag-aaral, cyberbullying, at pagkukumpara ng sarili sa iba sa social media.",
+                            "Pagkakaroon ng sapat na tulog at pahinga.",
+                            "Pagsali sa mga isports at gawaing pampaaralan."
+                        ], 0),
+                        C("Ano ang posibleng epekto ng labis na paggamit ng gadgets at social media sa kabataan?", [
+                            "Laging bumubuti ang marka at kalusugan.",
+                            "Pagkagambala sa pag-aaral, kakulangan sa tulog, at pagbaba ng harapang pakikisalamuha.",
+                            "Wala itong anumang epekto."
+                        ], 1),
+                        C("Bakit itinuturing na hamon ang maagang pagbubuntis (teenage pregnancy)?", [
+                            "Dahil karaniwan na lamang ito at walang dapat ikabahala.",
+                            "Dahil maaari nitong maantala ang pag-aaral at maglagay sa panganib sa kalusugan ng ina at ng sanggol.",
+                            "Dahil nagpapataas ito ng kita ng pamilya."
+                        ], 1),
+                        C("Maraming kabataan ang hindi makapagpatuloy ng pag-aaral dahil kailangan nilang tumulong sa kita ng pamilya. Anong suliranin ang ipinakikita nito?", [
+                            "Kahirapan bilang hadlang sa edukasyon.",
+                            "Labis na dami ng oportunidad para sa kabataan.",
+                            "Kawalan ng interes sa pag-aaral lamang."
+                        ], 0),
+                        C("Ano ang ipinahihiwatig ng pagdami ng kabataang nalululong sa online gambling, bisyo, o mapanganib na gawain?", [
+                            "Hindi na kailangang bigyang-pansin ito.",
+                            "Kailangan ang sama-samang paggabay ng pamilya, paaralan, at pamahalaan upang maprotektahan ang kabataan.",
+                            "Ang kabataan lamang ang may pananagutan at walang dapat tumulong sa kanila."
+                        ], 1),
+                        C("Alin ang pinakamainam na gawin ng kabataang nakararanas ng matinding stress o kalungkutan?", [
+                            "Itago ito at huwag kausapin ang sinuman.",
+                            "Lumapit sa mapagkakatiwalaang kaibigan, magulang, guro, o guidance counselor upang makakuha ng suporta.",
+                            "Gumamit ng bisyo upang makalimot."
+                        ], 1)
+                    ]
+                }
+            ]
+        },
+        {
+            id: 2,
+            letter: "U",
+            title: "U - Understand",
+            focus: "Pag-unawa sa mga Konsepto",
+            recordName: "Module 2: Understand",
+            levels: [
+                {
+                    topic: "Karapatang Pantao: Mga Uri, Batayan, at Kahalagahan sa Lipunan",
+                    questions: [
+                        T("Ano ang karapatang pantao? Ipaliwanag ito sa sarili mong salita."),
+                        T("Ibigay at ipaliwanag ang mga uri ng karapatang pantao (hal. karapatang sibil, pampolitika, panlipunan, pangkabuhayan, at pangkultura). Magbigay ng halimbawa sa bawat isa."),
+                        T("Ano-ano ang mga batayan o dokumentong nagtatakda ng karapatang pantao, gaya ng Universal Declaration of Human Rights (1948) at ng Bill of Rights (Artikulo III) ng 1987 Saligang Batas? Ipaliwanag ang kahalagahan ng mga ito."),
+                        T("Bakit sinasabing ang karapatang pantao ay likas (inherent), pangkalahatan (universal), at hindi maaaring alisin (inalienable)?"),
+                        T("Bakit mahalaga ang paggalang sa karapatang pantao sa pagkakaroon ng mapayapa at makatarungang lipunan?")
+                    ]
+                },
+                {
+                    topic: "Gender Equality at mga Isyung Kaugnay ng Diskriminasyon",
+                    questions: [
+                        T("Ano ang pagkakaiba ng sex at gender? Ipaliwanag."),
+                        T("Ano ang ibig sabihin ng gender equality o pagkakapantay-pantay ng kasarian?"),
+                        T("Magbigay ng mga halimbawa ng diskriminasyong batay sa kasarian sa tahanan, paaralan, o trabaho."),
+                        T("Paano pinoprotektahan ng mga batas tulad ng Magna Carta of Women (RA 9710) at Safe Spaces Act (RA 11313) ang mga tao laban sa diskriminasyon at harassment?"),
+                        T("Paano nakaaapekto ang gender stereotypes (hal. trabahong 'panlalaki' o 'pambabae') sa mga pagpili at oportunidad ng isang tao?")
+                    ]
+                },
+                {
+                    topic: "Pagbabago ng Klima: Mga Sanhi, Epekto, at Implikasyon sa Pamumuhay ng Tao",
+                    questions: [
+                        T("Ano ang climate change at paano ito naiiba sa pang-araw-araw na pagbabago ng panahon (weather)?"),
+                        T("Ipaliwanag ang greenhouse effect at kung paano ito pinalalala ng gawain ng tao gaya ng pagsusunog ng fossil fuels at pagkakalbo ng kagubatan."),
+                        T("Ano-ano ang mga epekto ng climate change sa Pilipinas, tulad ng mas malalakas na bagyo, pagtaas ng antas ng dagat, at matinding tagtuyot?"),
+                        T("Paano naaapektuhan ng climate change ang kabuhayan ng mga magsasaka at mangingisda?"),
+                        T("Ano ang pagkakaiba ng mitigation at adaptation bilang tugon sa climate change? Magbigay ng halimbawa ng bawat isa.")
+                    ]
+                }
+            ]
+        },
+        {
+            id: 3,
+            letter: "L",
+            title: "L - Link",
+            focus: "Pag-uugnay ng mga Konsepto at Karanasan",
+            recordName: "Module 3: Link",
+            levels: [
+                {
+                    topic: "Ugnayan ng Kahirapan, Kawalan ng Trabaho, at Migrasyon",
+                    questions: [
+                        C("Paano nauugnay ang kawalan ng trabaho sa kahirapan?", [
+                            "Kapag walang trabaho, walang regular na kita ang pamilya kaya nahihirapan itong tugunan ang pangunahing pangangailangan.",
+                            "Walang kaugnayan ang trabaho sa kalagayang pangkabuhayan ng pamilya.",
+                            "Yumayaman ang pamilya kapag walang trabaho ang mga miyembro nito."
+                        ], 0),
+                        C("Bakit maraming Pilipino ang pinipiling magtrabaho sa ibang bansa?", [
+                            "Dahil walang trabaho sa ibang bansa.",
+                            "Dahil sa kakulangan ng sapat na trabaho at mababang sahod sa bansa (push factor) at mas mataas na sahod sa ibang bansa (pull factor).",
+                            "Dahil ipinagbabawal ng batas ang pagtatrabaho sa Pilipinas."
+                        ], 1),
+                        C("Ano ang ugnayan ng migrasyon mula probinsya patungong lungsod (rural-urban migration) at paglaki ng informal settlements?", [
+                            "Mas mabilis dumami ang naninirahan sa lungsod kaysa sa kakayahan nitong magbigay ng trabaho at pabahay.",
+                            "Lumiliit ang populasyon ng lungsod kapag may migrasyon.",
+                            "Walang kaugnayan ang migrasyon sa pabahay sa lungsod."
+                        ], 0),
+                        C("Paano nakatutulong ang remittances ng mga OFW ngunit hindi lubusang nalulutas ang kahirapan?", [
+                            "Nalulutas nito ang lahat ng suliranin ng bansa.",
+                            "Natutugunan nito ang pangangailangan ng pamilya, ngunit kung walang sapat na lokal na trabaho at pag-unlad, nananatili ang ugat ng suliranin.",
+                            "Wala itong naitutulong sa pamilya ng OFW."
+                        ], 1),
+                        C("Alin ang pinakamahusay na naglalarawan sa siklo (cycle) ng kahirapan, kawalan ng trabaho, at migrasyon?", [
+                            "Walang kaugnayan ang tatlong ito sa isa't isa.",
+                            "Ang migrasyon lamang ang sanhi ng kahirapan.",
+                            "Nililimitahan ng kahirapan ang edukasyon at trabaho, na nagtutulak sa migrasyon, at ang pag-alis ng mga manggagawa ay maaaring magpahina sa lokal na ekonomiya."
+                        ], 2)
+                    ]
+                },
+                {
+                    topic: "Epekto ng mga Isyung Pangkapaligiran sa Kalusugan, Kabuhayan, at Edukasyon",
+                    questions: [
+                        C("Paano naaapektuhan ng polusyon sa hangin ang kalusugan ng tao?", [
+                            "Nagdudulot ito ng mga sakit sa baga at paghinga tulad ng hika.",
+                            "Lumalakas ang resistensya ng katawan.",
+                            "Wala itong epekto sa kalusugan."
+                        ], 0),
+                        C("Paano naaapektuhan ng pagkasira ng coral reefs at polusyon sa dagat ang mga mangingisda?", [
+                            "Dumarami ang kanilang huli.",
+                            "Bumababa ang huling isda kaya lumiliit ang kanilang kita.",
+                            "Walang epekto sa kanilang kabuhayan."
+                        ], 1),
+                        C("Paano nakaaapekto ang malalakas na bagyo at pagbaha sa edukasyon?", [
+                            "Nadadagdagan ang araw ng pasok sa paaralan.",
+                            "Walang epekto ito sa pag-aaral.",
+                            "Nasususpinde ang klase, nasisira ang mga paaralan at kagamitan, at ginagamit ang paaralan bilang evacuation center."
+                        ], 2),
+                        C("Ano ang ugnayan ng maruming tubig at pagkalat ng sakit?", [
+                            "Ang kontaminadong tubig, lalo na tuwing baha, ay maaaring magdulot ng sakit tulad ng diarrhea, cholera, at leptospirosis.",
+                            "Nagpapalakas ng katawan ang maruming tubig.",
+                            "Walang kaugnayan ang tubig sa kalusugan."
+                        ], 0),
+                        C("Paano naaapektuhan ng El Niño ang kabuhayan ng mga magsasaka?", [
+                            "Mas dumarami ang kanilang ani.",
+                            "Ang matinding tagtuyot ay nagpapababa ng ani at kita ng mga magsasaka.",
+                            "Wala itong epekto sa pagsasaka."
+                        ], 1)
+                    ]
+                },
+                {
+                    topic: "Kaugnayan ng Aktibong Pagkamamamayan sa Mabuting Pamamahala at Pag-unlad ng Pamayanan",
+                    questions: [
+                        C("Ano ang ugnayan ng aktibong pagkamamamayan at mabuting pamamahala?", [
+                            "Kapag nakikilahok ang mamamayan, nagiging mas bukas, may pananagutan, at tumutugon ang pamahalaan.",
+                            "Walang kaugnayan ang mamamayan sa pamamahala.",
+                            "Humihina ang pamahalaan kapag nakikilahok ang mamamayan."
+                        ], 0),
+                        C("Paano nakatutulong ang matalinong pagboto sa pag-unlad ng pamayanan?", [
+                            "Hindi ito nakatutulong sa anumang paraan.",
+                            "Nakapipili ng mga lider na may kakayahan at integridad na magpapatupad ng mabubuting programa.",
+                            "Nakatutulong lamang ito kung ang ibinoto ay may pinakamaraming pera."
+                        ], 1),
+                        C("Sa pamamagitan ng Sangguniang Kabataan (SK), paano nakikilahok ang kabataan sa pamamahala?", [
+                            "Sumusunod lamang sila sa utos ng mga nakatatanda.",
+                            "Wala silang papel sa pamamahala ng barangay.",
+                            "Nakapagmumungkahi at nakapagpapatupad sila ng mga programa para sa kabataan sa barangay."
+                        ], 2),
+                        C("Ano ang maaaring mangyari kapag walang pakialam ang mamamayan sa mga gawain ng pamahalaan?", [
+                            "Mas malaki ang posibilidad ng katiwalian at maling paggamit ng pondo dahil walang nagbabantay.",
+                            "Mas gumaganda ang serbisyo ng pamahalaan.",
+                            "Walang anumang mangyayari."
+                        ], 0),
+                        C("Paano nauugnay ang bayanihan o bolunterismo sa pag-unlad ng pamayanan?", [
+                            "Hadlang ito sa pag-unlad ng pamayanan.",
+                            "Napagtutulungan ang mga proyekto at suliranin, kaya mas mabilis ang pag-unlad.",
+                            "Walang kaugnayan ang bayanihan sa pag-unlad."
+                        ], 1)
+                    ]
+                }
+            ]
+        },
+        {
+            id: 4,
+            letter: "S",
+            title: "S - Solve",
+            focus: "Pagbuo ng mga Solusyon",
+            recordName: "Module 4: Solve",
+            levels: [
+                {
+                    topic: "Mga Paraan ng Paglutas sa Suliranin ng Basura sa Pamayanan",
+                    questions: [
+                        C("Alin ang tamang 3Rs sa pamamahala ng basura?", [
+                            "Recycle, Reject, Remove",
+                            "Reduce, Reuse, Recycle",
+                            "Reuse, Refill, Return"
+                        ], 1),
+                        C("Ayon sa Ecological Solid Waste Management Act (RA 9003), ano ang dapat gawin sa basura bago ito kolektahin?", [
+                            "Pagsama-samahin ang lahat ng basura sa iisang supot.",
+                            "Sunugin ito sa bakuran.",
+                            "Paghiwalayin (segregation) ito sa nabubulok, nare-recycle, residual, at special waste."
+                        ], 2),
+                        C("Ano ang tungkulin ng Materials Recovery Facility (MRF) sa barangay?", [
+                            "Dito pinaghihiwalay, iniipon, at pinoproseso ang mga nare-recycle at nabubulok na basura.",
+                            "Tapunan ito ng lahat ng uri ng basura nang walang paghihiwalay.",
+                            "Lugar ito para sa pagsusunog ng basura."
+                        ], 0),
+                        C("Ano ang pinakamahusay na solusyon sa labis na plastik na basura sa inyong paaralan?", [
+                            "Magdagdag lamang ng mas maraming basurahan.",
+                            "Bawasan ang single-use plastic, gumamit ng reusable na lalagyan, at magkaroon ng recycling o ecobrick program.",
+                            "Ilibing ang mga plastik sa likod ng paaralan."
+                        ], 1),
+                        C("Bilang mag-aaral, ano ang pinakaepektibong maitutulong mo sa suliranin ng basura?", [
+                            "Hintayin na lamang na kumilos ang pamahalaan.",
+                            "Ipaubaya na lamang ang lahat sa mga kolektor ng basura.",
+                            "Magsimula sa sarili—magsegregate sa bahay, iwasan ang single-use plastic, at hikayatin ang pamilya na gawin din ito."
+                        ], 2)
+                    ]
+                },
+                {
+                    topic: "Mga Hakbang sa Pagtugon sa Bullying at Diskriminasyon sa Paaralan",
+                    questions: [
+                        C("Anong batas ang nag-uutos sa mga paaralan na magkaroon ng patakaran laban sa bullying?", [
+                            "Anti-Bullying Act of 2013 (RA 10627)",
+                            "Ecological Solid Waste Management Act (RA 9003)",
+                            "Philippine Clean Air Act (RA 8749)"
+                        ], 0),
+                        C("Nakita mong binu-bully ang isang kaklase. Ano ang pinakamainam mong gawin?", [
+                            "Manood lamang at huwag makialam.",
+                            "Ipagtanggol siya sa ligtas na paraan at iulat agad sa guro, guidance counselor, o kinauukulan.",
+                            "I-video ang pangyayari at i-post sa social media."
+                        ], 1),
+                        C("Paano dapat tugunan ang cyberbullying?", [
+                            "Gumanti sa nang-aapi gamit ang masasakit na salita.",
+                            "Balewalain na lamang ito magpakailanman.",
+                            "Huwag tumugon sa nang-aapi, mag-save ng ebidensya (screenshot), i-block at i-report ang account, at sabihan ang mapagkakatiwalaang nakatatanda."
+                        ], 2),
+                        C("Alin ang hakbang na makapipigil sa diskriminasyon dahil sa kasarian, relihiyon, o pinagmulan sa paaralan?", [
+                            "Pagsasagawa ng mga programang nagtuturo ng paggalang sa pagkakaiba-iba at pagpapatupad ng malinaw na patakaran laban sa diskriminasyon.",
+                            "Paghihiwalay ng mga mag-aaral ayon sa kanilang pinagmulan.",
+                            "Hayaan na lamang ang mga mag-aaral na lutasin ito nang mag-isa."
+                        ], 0),
+                        C("Ano ang papel ng guidance office sa pagtugon sa bullying?", [
+                            "Magparusa lamang sa nang-bully.",
+                            "Magbigay ng counseling at suporta sa biktima at sa nang-bully upang matugunan ang ugat ng pag-uugali.",
+                            "Wala itong papel sa ganitong mga isyu."
+                        ], 1)
+                    ]
+                },
+                {
+                    topic: "Pagbuo ng mga Programa para sa Pagtugon sa Kahirapan at Kawalan ng Oportunidad sa Kabataan",
+                    questions: [
+                        C("Aling programa ng pamahalaan ang direktang tumutulong sa mahihirap na pamilya upang mapag-aral ang mga anak?", [
+                            "Pantawid Pamilyang Pilipino Program (4Ps), na nagbibigay ng conditional cash transfer kapalit ng pagpasok sa paaralan at pagpapatingin sa kalusugan.",
+                            "Pagtataas ng buwis sa mahihirap na pamilya.",
+                            "Pagsasara ng mga pampublikong paaralan."
+                        ], 0),
+                        C("Ano ang mabisang programa para sa mga out-of-school youth?", [
+                            "Hayaan na lamang silang hindi makapag-aral.",
+                            "Alternative Learning System (ALS) at skills training gaya ng mga kurso ng TESDA.",
+                            "Pagtatrabaho agad nang walang anumang pagsasanay."
+                        ], 1),
+                        C("Nais ng SK na bumuo ng programa laban sa kawalan ng oportunidad ng kabataan. Alin ang pinakaangkop?", [
+                            "Liga ng basketball lamang.",
+                            "Isang malaking concert para sa barangay.",
+                            "Livelihood at skills training, scholarship, at job fair para sa kabataan."
+                        ], 2),
+                        C("Bakit mahalagang isangkot ang kabataan mismo sa pagbuo ng mga programa para sa kanila?", [
+                            "Dahil sila ang nakaaalam ng tunay nilang pangangailangan, kaya mas angkop at epektibo ang programa.",
+                            "Dahil mas mura ito para sa pamahalaan.",
+                            "Hindi ito mahalaga dahil nakatatanda ang dapat magpasya."
+                        ], 0),
+                        C("Alin ang pangmatagalang solusyon sa kahirapan ng kabataan?", [
+                            "Pamimigay lamang ng ayuda tuwing may kalamidad.",
+                            "Pagbibigay ng de-kalidad na edukasyon at paglikha ng disenteng trabaho upang makaahon ang kabataan.",
+                            "Pagpapaalis sa lahat ng kabataan patungo sa ibang bansa."
+                        ], 1)
+                    ]
+                }
+            ]
+        },
+        {
+            id: 5,
+            letter: "E",
+            title: "E - Explain",
+            focus: "Pagpapaliwanag at Pangangatwiran",
+            recordName: "Module 5: Explain",
+            levels: [
+                {
+                    topic: "Bakit Mahalaga ang Pakikilahok ng Mamamayan sa mga Usaping Panlipunan?",
+                    questions: [
+                        T("Bakit mahalaga ang pakikilahok ng mamamayan sa mga usaping panlipunan? Ipaliwanag."),
+                        T("Magbigay ng tatlong paraan ng pakikilahok (hal. pagboto, pagdalo sa konsultasyon, bolunterismo, mapayapang pagpapahayag) at ipaliwanag ang kahalagahan ng bawat isa."),
+                        T("Paano makatutulong ang kabataan, kahit hindi pa botante, sa paglutas ng mga isyu sa pamayanan?"),
+                        T("Ano ang maaaring mangyari sa isang lipunan kung pipiliin ng nakararami na manahimik at hindi makialam? Pangatwiranan ang iyong sagot."),
+                        T("Pumili ng isang isyu sa inyong pamayanan at ipaliwanag kung paano ka makikilahok upang matugunan ito.")
+                    ]
+                },
+                {
+                    topic: "Paano Naaapektuhan ng Globalisasyon ang Pamumuhay at Pagkakakilanlan ng mga Pilipino?",
+                    questions: [
+                        T("Paano naaapektuhan ng globalisasyon ang pang-araw-araw na pamumuhay ng mga Pilipino (pagkain, pananamit, teknolohiya, trabaho)?"),
+                        T("Ipaliwanag ang mabuti at di-mabuting epekto ng globalisasyon sa ekonomiya ng Pilipinas."),
+                        T("Paano naaapektuhan ng globalisasyon ang kultura at pagkakakilanlan ng mga Pilipino, gaya ng wika, musika, at kaugalian?"),
+                        T("Paano naging bahagi ng globalisasyon ang mga BPO at OFW, at ano ang epekto nito sa pamilyang Pilipino?"),
+                        T("Paano mapapanatili ng kabataang Pilipino ang sariling pagkakakilanlan habang nakikinabang sa globalisasyon? Pangatwiranan.")
+                    ]
+                },
+                {
+                    topic: "Bakit Responsibilidad ng Bawat Mamamayan ang Pangangalaga sa Karapatang Pantao at Kalikasan?",
+                    questions: [
+                        T("Bakit itinuturing na responsibilidad ng bawat mamamayan—hindi lamang ng pamahalaan—ang pangangalaga sa karapatang pantao?"),
+                        T("Bakit responsibilidad ng bawat isa ang pangangalaga sa kalikasan? Ipaliwanag."),
+                        T("Paano magkaugnay ang karapatang pantao at ang kalikasan? (Halimbawa: ang karapatan sa malinis at malusog na kapaligiran.)"),
+                        T("Magbigay ng mga tiyak na gawain na nagpapakita ng paggalang mo sa karapatan ng iba at pangangalaga sa kalikasan sa paaralan at tahanan."),
+                        T("Paano mo isasabuhay ang mga natutuhan mo sa AP-PULSE bilang isang aktibo at responsableng mamamayan?")
+                    ]
+                }
+            ]
+        }
+    ];
+
+    const cycleSteps = ["P", "U", "L", "S", "E"];
+    const QUESTIONS_PER_LEVEL = 5;
+    let currentModuleIdx = 0;
+    let currentLevelIdx = 0;
+    let currentStepIdx = 0;
+    let currentAnswers = [];
+    let selectedOptionIdx = null;
+    const completedLevels = new Set();
+
+    const homeScreenEl = document.getElementById("homeScreen");
+    const levelScreenEl = document.getElementById("levelScreen");
+    const levelListEl = document.getElementById("levelList");
+    const levelModuleTitleEl = document.getElementById("levelModuleTitle");
+    const levelModuleFocusEl = document.getElementById("levelModuleFocus");
+    const moduleViewEl = document.getElementById("moduleView");
+    const moduleSelectListEl = document.getElementById("moduleSelectList");
+    const moduleNameEl = document.getElementById("moduleName");
+    const stageNameEl = document.getElementById("stageName");
+    const stageCardEl = document.getElementById("stageCard");
+    const cognitiveFocusEl = document.getElementById("cognitiveFocus");
+    const stageContentEl = document.getElementById("stageContent");
+    const interactionAreaEl = document.getElementById("interactionArea");
+    const learningAreaEl = document.getElementById("learningArea");
+    const completionAreaEl = document.getElementById("completionArea");
+    const congratsHeadingEl = document.getElementById("congratsHeading");
+    const completionSummaryEl = document.getElementById("completionSummary");
+    const nextStepBtn = document.getElementById("nextStepBtn");
+    const nextModuleBtn = document.getElementById("nextModuleBtn");
+
+    function renderHomeModuleList() {
+        moduleSelectListEl.innerHTML = "";
+        modules.forEach((mod, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "module-card-btn";
+            btn.onclick = () => openModule(idx);
+            btn.innerHTML = `
+                <div class="module-card-title">${mod.letter}</div>
+                <div class="module-card-focus">${mod.title.split(" - ")[1]}</div>
+                <div class="module-card-levels">${mod.levels.length} LEVELS</div>
+            `;
+            moduleSelectListEl.appendChild(btn);
+        });
+    }
+
+    function hideAllViews() {
+        homeScreenEl.classList.add("hidden");
+        levelScreenEl.classList.add("hidden");
+        moduleViewEl.classList.add("hidden");
+        completionAreaEl.classList.add("hidden");
+    }
+
+    function openModule(idx) {
+        currentModuleIdx = idx;
+        hideAllViews();
+        levelScreenEl.classList.remove("hidden");
+        renderLevelList();
+    }
+
+    function renderLevelList() {
+        const mod = modules[currentModuleIdx];
+        levelModuleTitleEl.textContent = mod.title;
+        levelModuleTitleEl.style.color = moduleColors[mod.letter];
+        levelModuleFocusEl.textContent = mod.focus;
+        levelListEl.innerHTML = "";
+
+        mod.levels.forEach((lvl, i) => {
+            const done = completedLevels.has(`${currentModuleIdx}-${i}`);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "level-btn" + (done ? " done" : "");
+            btn.style.borderLeftColor = moduleColors[mod.letter];
+            btn.onclick = () => startLevel(i);
+
+            const num = document.createElement("div");
+            num.className = "level-num";
+            num.style.backgroundColor = moduleColors[mod.letter];
+            num.textContent = i + 1;
+
+            const body = document.createElement("div");
+            body.className = "level-body";
+            const label = document.createElement("div");
+            label.className = "level-label";
+            label.textContent = `LEVEL ${i + 1}` + (done ? "  ✓ TAPOS NA" : "");
+            const topic = document.createElement("div");
+            topic.className = "level-topic";
+            topic.textContent = lvl.topic;
+            body.appendChild(label);
+            body.appendChild(topic);
+
+            btn.appendChild(num);
+            btn.appendChild(body);
+            levelListEl.appendChild(btn);
+        });
+    }
+
+    function startLevel(levelIdx) {
+        currentLevelIdx = levelIdx;
+        currentStepIdx = 0;
+        currentAnswers = [];
+        hideAllViews();
+        moduleViewEl.classList.remove("hidden");
+        learningAreaEl.classList.remove("hidden");
+        renderStage();
+    }
+
+    function goHome() {
+        hideAllViews();
+        homeScreenEl.classList.remove("hidden");
+    }
+
+    function goLevels() {
+        openModule(currentModuleIdx);
+    }
+
+    function renderStage() {
+        const mod = modules[currentModuleIdx];
+        const level = mod.levels[currentLevelIdx];
+        const stageData = level.questions[currentStepIdx];
+        const stepKey = cycleSteps[currentStepIdx];
+        const activeColor = stageColors[stepKey];
+        selectedOptionIdx = null;
+
+        moduleNameEl.textContent = `${mod.title} · LEVEL ${currentLevelIdx + 1}`;
+        stageNameEl.textContent = level.topic;
+        cognitiveFocusEl.textContent = `Tanong ${currentStepIdx + 1} sa ${QUESTIONS_PER_LEVEL} · ${mod.focus}`;
+        cognitiveFocusEl.style.color = activeColor;
+        stageCardEl.style.borderTopColor = activeColor;
+        stageContentEl.textContent = stageData.content;
+
+        cycleSteps.forEach(s => {
+            const tag = document.getElementById(`tag-${s}`);
+            if (s === stepKey) {
+                tag.classList.add("active");
+            } else {
+                tag.classList.remove("active");
+            }
+        });
+
+        nextStepBtn.textContent = currentStepIdx === QUESTIONS_PER_LEVEL - 1 ? "Tapusin ang Level" : "Magpatuloy";
+
+        interactionAreaEl.innerHTML = "";
+
+        if (stageData.type === "choice") {
+            nextStepBtn.disabled = true;
+            stageData.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+                    btn.classList.add("selected");
+                    selectedOptionIdx = idx;
+                    nextStepBtn.disabled = false;
+                };
+                interactionAreaEl.appendChild(btn);
+            });
+        } else if (stageData.type === "text") {
+            nextStepBtn.disabled = false;
+            const textarea = document.createElement("textarea");
+            textarea.placeholder = "I-type dito ang iyong sagot, paliwanag o pagninilay...";
+            interactionAreaEl.appendChild(textarea);
+        } else if (stageData.type === "info") {
+            nextStepBtn.disabled = false;
+        }
+    }
+
+    function recordCurrentAnswer() {
+        const stageData = modules[currentModuleIdx].levels[currentLevelIdx].questions[currentStepIdx];
+        const stage = `Tanong ${currentStepIdx + 1}`;
+        if (stageData.type === "choice") {
+            currentAnswers.push({
+                type: "choice",
+                stage,
+                question: stageData.content,
+                answer: selectedOptionIdx !== null ? stageData.options[selectedOptionIdx] : "(walang sagot)",
+                correct: selectedOptionIdx === stageData.correct
+            });
+        } else if (stageData.type === "text") {
+            const ta = interactionAreaEl.querySelector("textarea");
+            currentAnswers.push({
+                type: "text",
+                stage,
+                question: stageData.content,
+                answer: (ta && ta.value.trim()) || "(walang sagot)"
+            });
+        }
+    }
+
+    function advanceStep() {
+        recordCurrentAnswer();
+        if (currentStepIdx < QUESTIONS_PER_LEVEL - 1) {
+            currentStepIdx++;
+            renderStage();
+        } else {
+            showLevelCompletion();
+        }
+    }
+
+    function showLevelCompletion() {
+        const mod = modules[currentModuleIdx];
+        hideAllViews();
+        completionAreaEl.classList.remove("hidden");
+        completedLevels.add(`${currentModuleIdx}-${currentLevelIdx}`);
+
+        const saved = saveStudentSubmission();
+        const saveStatusEl = document.getElementById("saveStatus");
+        saveStatusEl.classList.remove("error");
+        saveStatusEl.textContent = saved ? "Ipinapadala ang iyong mga sagot sa guro..." : "";
+
+        congratsHeadingEl.textContent = `NATAPOS ANG LEVEL ${currentLevelIdx + 1} NG ${mod.title}! 🎉`;
+        let summary = `Paksa: ${mod.levels[currentLevelIdx].topic}.`;
+        const choices = currentAnswers.filter(a => a.type === "choice");
+        if (choices.length > 0) {
+            const correctCount = choices.filter(a => a.correct).length;
+            summary += ` Nakakuha ka ng ${correctCount}/${choices.length} na tamang sagot.`;
+        } else if (saved) {
+            summary += ` Naipasa na ang iyong mga sagot sa guro para sa pagmamarka.`;
+        }
+        completionSummaryEl.textContent = summary;
+
+        if (currentLevelIdx < mod.levels.length - 1) {
+            nextModuleBtn.textContent = `Susunod: Level ${currentLevelIdx + 2}`;
+            nextModuleBtn.classList.remove("hidden");
+        } else if (currentModuleIdx < modules.length - 1) {
+            nextModuleBtn.textContent = `Susunod na Modyul: ${modules[currentModuleIdx + 1].title}`;
+            nextModuleBtn.classList.remove("hidden");
+        } else {
+            nextModuleBtn.classList.add("hidden");
+        }
+    }
+
+    function nextModule() {
+        const mod = modules[currentModuleIdx];
+        if (currentLevelIdx < mod.levels.length - 1) {
+            startLevel(currentLevelIdx + 1);
+        } else if (currentModuleIdx < modules.length - 1) {
+            currentModuleIdx++;
+            startLevel(0);
+        }
+    }
+
+    function saveStudentSubmission() {
+        if (!studentInfo) return null;
+
+        const hasText = currentAnswers.some(a => a.type === "text");
+        const choices = currentAnswers.filter(a => a.type === "choice");
+        let score = null;
+        let status = "Para sa Pagmamarka";
+
+        if (!hasText && choices.length > 0) {
+            const correctCount = choices.filter(a => a.correct).length;
+            score = Math.round((correctCount / choices.length) * 100);
+            status = statusFromScore(score);
+        }
+
+        const className = `${studentInfo.grade} - ${studentInfo.section}`;
+        const moduleLabel = modules[currentModuleIdx].recordName;
+        const level = currentLevelIdx + 1;
+        const topic = modules[currentModuleIdx].levels[currentLevelIdx].topic;
+        const uAnswer = currentAnswers.map(a => {
+            const mark = a.type === "choice" ? (a.correct ? " [TAMA]" : " [MALI]") : "";
+            return `${a.stage}${mark}: ${a.answer}`;
+        }).join("\n\n");
+
+        const data = {
+            name: studentInfo.name,
+            className,
+            module: moduleLabel,
+            level,
+            topic,
+            score,
+            status,
+            uAnswer,
+            answers: currentAnswers.slice()
+        };
+
+        sendSubmission(data);
+        return data;
+    }
+
+    async function sendSubmission(data, attempt = 1) {
+        const el = document.getElementById("saveStatus");
+        try {
+            await api("/api/student/submit", { method: "POST", body: JSON.stringify(data) });
+            if (lastApiWasLocal) {
+                el.classList.add("error");
+                el.textContent = "⚠ Walang koneksyon sa server. Nai-save lang sa device na ito at hindi makikita ng guro.";
+                return;
+            }
+            el.classList.remove("error");
+            el.textContent = "✓ Naipadala at naitala na sa rekord ng guro.";
+        } catch (e) {
+            if (attempt < 3) {
+                setTimeout(() => sendSubmission(data, attempt + 1), 1500 * attempt);
+                return;
+            }
+            el.classList.add("error");
+            el.textContent = "Hindi naipadala ang sagot. Suriin ang internet at ulitin ang level.";
+        }
+    }
+
+    let adminTeacherName = "";
+    let adminPassword = "";
+
+    function adminApi(path, options = {}) {
+        return api(path, {
+            ...options,
+            headers: { ...(options.headers || {}), "x-admin-password": adminPassword }
+        });
+    }
+
+    function openAdminLogin() {
+        document.getElementById("adminLoginError").classList.add("hidden");
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("adminLoginScreen").classList.remove("hidden");
+        document.getElementById("adminName").focus();
+    }
+
+    function cancelAdminLogin() {
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("adminLoginScreen").classList.add("hidden");
+    }
+
+    function showAdminError(msg) {
+        const el = document.getElementById("adminLoginError");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+    }
+
+    async function submitAdminLogin() {
+        const name = document.getElementById("adminName").value.trim();
+        const pw = document.getElementById("adminPassword").value;
+
+        if (!name || !pw) {
+            showAdminError("Paki-punan ang pangalan at password.");
+            return;
+        }
+        adminPassword = pw;
+        try {
+            await adminApi("/api/admin/login", { method: "POST" });
+        } catch (e) {
+            adminPassword = "";
+            showAdminError(e.status === 401 ? "Mali ang password. Subukang muli." : "Hindi makakonekta sa server. Subukang muli.");
+            document.getElementById("adminPassword").value = "";
+            return;
+        }
+
+        adminTeacherName = name;
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("adminLoginScreen").classList.add("hidden");
+        document.getElementById("adminTeacherBadge").textContent = `👨‍🏫 ${name}`;
+        document.getElementById("adminPortal").classList.remove("hidden");
+        await refreshRecords();
+    }
+
+    function logoutAdmin() {
+        document.getElementById("viewModal").classList.add("hidden");
+        activeRecordId = null;
+        adminTeacherName = "";
+        adminPassword = "";
+        studentRecords = [];
+        selectedIds.clear();
+        document.getElementById("adminPortal").classList.add("hidden");
+    }
+
+    document.getElementById("adminPassword").addEventListener("keydown", e => {
+        if (e.key === "Enter") submitAdminLogin();
+    });
+    document.getElementById("adminName").addEventListener("keydown", e => {
+        if (e.key === "Enter") document.getElementById("adminPassword").focus();
+    });
+
+    const legacyModuleNames = {
+        "Module 3: Link & Analyze": "Module 3: Link",
+        "Module 4: Solve & Decide": "Module 4: Solve",
+        "Module 5: Explain & Reflect": "Module 5: Explain"
+    };
+
+    function topicFor(moduleName, level) {
+        const mod = modules.find(m => m.recordName === moduleName);
+        const lvl = mod && mod.levels[Number(level) - 1];
+        return lvl ? lvl.topic : "";
+    }
+
+    function normalizeRecord(r) {
+        if (legacyModuleNames[r.module]) r.module = legacyModuleNames[r.module];
+        if (!r.level) r.level = 1;
+        if (!r.topic) r.topic = topicFor(r.module, r.level);
+        return r;
+    }
+
+    async function refreshRecords() {
+        try {
+            const data = await adminApi("/api/admin/records");
+            studentRecords = (data.records || []).map(normalizeRecord);
+        } catch (e) {
+            alert("Hindi ma-load ang mga rekord: " + e.message);
+        }
+        filterRecords();
+    }
+
+    let studentRecords = [];
+    let activeRecordId = null;
+
+    function statusFromScore(score) {
+        return Number(score) >= 85 ? "Kumpleto" : "May Rebisyon";
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function formatScore(score) {
+        return (score === null || score === undefined || score === "") ? "—" : `${score}%`;
+    }
+
+    function statusClass(status) {
+        if (status === "Kumpleto") return "status-complete";
+        if (status === "Para sa Pagmamarka") return "status-review";
+        return "status-pending";
+    }
+
+    let recordsView = "list";
+
+    function moduleIndexOf(name) {
+        const i = modules.findIndex(m => m.recordName === name);
+        return i < 0 ? 99 : i;
+    }
+
+    function studentGroupKey(name, className) {
+        const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+        return `${norm(name)}|${norm(className)}`;
+    }
+
+    function recordTime(r) {
+        const t = Date.parse(r.updatedAt || r.createdAt || "");
+        return Number.isFinite(t) ? t : Number(r.id) || 0;
+    }
+
+    function sortRecordList(list, mode) {
+        const byModuleLevel = (a, b) => moduleIndexOf(a.module) - moduleIndexOf(b.module) || Number(a.level) - Number(b.level);
+        const byName = (a, b) => a.name.localeCompare(b.name) || a.className.localeCompare(b.className);
+        const sorted = list.slice();
+        if (mode === "name") sorted.sort((a, b) => byName(a, b) || byModuleLevel(a, b));
+        else if (mode === "recent") sorted.sort((a, b) => recordTime(b) - recordTime(a));
+        else if (mode === "score") sorted.sort((a, b) => {
+            const sa = a.score ?? -1, sb = b.score ?? -1;
+            return sb - sa || byName(a, b);
+        });
+        else sorted.sort((a, b) => byModuleLevel(a, b) || byName(a, b));
+        return sorted;
+    }
+
+    function setRecordsView(view) {
+        recordsView = view;
+        const isList = view === "list";
+        document.getElementById("tabList").classList.toggle("active", isList);
+        document.getElementById("tabStudents").classList.toggle("active", !isList);
+        document.getElementById("recordsTableView").classList.toggle("hidden", !isList);
+        document.getElementById("bulkBar").classList.toggle("hidden", !isList);
+        document.getElementById("studentProgressView").classList.toggle("hidden", isList);
+        document.getElementById("sortRecords").classList.toggle("hidden", !isList);
+        document.getElementById("sortStudents").classList.toggle("hidden", isList);
+        document.getElementById("filterProgress").classList.toggle("hidden", isList);
+        filterRecords();
+    }
+
+    function cellClass(rec) {
+        if (!rec) return "c-none";
+        if (rec.status === "Kumpleto") return "c-complete";
+        if (rec.status === "Para sa Pagmamarka" || rec.score === null || rec.score === undefined) return "c-review";
+        return "c-revision";
+    }
+
+    function renderStudentProgress(searchVal, moduleVal, levelVal, progressVal, sortVal) {
+        const listEl = document.getElementById("studentProgressList");
+        listEl.innerHTML = "";
+
+        const groups = new Map();
+        studentRecords.forEach(rec => {
+            const key = studentGroupKey(rec.name, rec.className);
+            if (!groups.has(key)) groups.set(key, { name: rec.name, className: rec.className, cells: {}, list: [] });
+            const g = groups.get(key);
+            g.cells[`${moduleIndexOf(rec.module)}-${rec.level}`] = rec;
+            g.list.push(rec);
+        });
+
+        const totalLevels = modules.reduce((n, m) => n + m.levels.length, 0);
+        const isTarget = (mIdx, lvl) =>
+            (moduleVal === "ALL" || modules[mIdx].recordName === moduleVal) &&
+            (levelVal === "ALL" || String(lvl) === levelVal);
+        const filtering = moduleVal !== "ALL" || levelVal !== "ALL";
+
+        let students = [...groups.values()].filter(g =>
+            g.name.toLowerCase().includes(searchVal) || g.className.toLowerCase().includes(searchVal)
+        );
+
+        if (progressVal !== "ALL") {
+            students = students.filter(g => {
+                let allDone = true;
+                modules.forEach((m, mIdx) => m.levels.forEach((_, lIdx) => {
+                    if (isTarget(mIdx, lIdx + 1) && !g.cells[`${mIdx}-${lIdx + 1}`]) allDone = false;
+                }));
+                return progressVal === "done" ? allDone : !allDone;
+            });
+        }
+
+        students.forEach(g => {
+            g.done = modules.reduce((n, m, mIdx) => n + m.levels.filter((_, l) => g.cells[`${mIdx}-${l + 1}`]).length, 0);
+        });
+        const byName = (a, b) => a.name.localeCompare(b.name);
+        if (sortVal === "name") students.sort(byName);
+        else if (sortVal === "class") students.sort((a, b) => a.className.localeCompare(b.className) || byName(a, b));
+        else if (sortVal === "least") students.sort((a, b) => a.done - b.done || byName(a, b));
+        else students.sort((a, b) => b.done - a.done || byName(a, b));
+
+        if (students.length === 0) {
+            listEl.innerHTML = `<div class="sp-empty">Walang mag-aaral na tumutugma sa napiling filter.</div>`;
+            return;
+        }
+
+        const maxLevels = Math.max(...modules.map(m => m.levels.length));
+
+        students.forEach(g => {
+            const scored = g.list.filter(r => r.score !== null && r.score !== undefined);
+            const avg = scored.length ? Math.round(scored.reduce((s, r) => s + Number(r.score), 0) / scored.length) : null;
+            const pending = g.list.filter(r => cellClass(r) === "c-review").length;
+            const pct = Math.round((g.done / totalLevels) * 100);
+
+            const card = document.createElement("div");
+            card.className = "sp-card";
+
+            let head = "";
+            for (let l = 1; l <= maxLevels; l++) head += `<th>L${l}</th>`;
+
+            let rows = "";
+            modules.forEach((m, mIdx) => {
+                let cells = "";
+                for (let l = 1; l <= maxLevels; l++) {
+                    if (l > m.levels.length) { cells += "<td></td>"; continue; }
+                    const rec = g.cells[`${mIdx}-${l}`];
+                    const label = !rec ? "—" : (rec.score === null || rec.score === undefined ? "✎" : `${rec.score}%`);
+                    const tip = `${m.title} · Level ${l}: ${m.levels[l - 1].topic}` + (rec ? ` (${rec.status})` : " (Hindi pa natatapos)");
+                    const target = filtering && isTarget(mIdx, l) ? " target" : "";
+                    const click = rec ? ` data-id="${escapeHtml(String(rec.id))}" onclick="openModal(this.dataset.id)"` : " disabled";
+                    cells += `<td><button type="button" class="sp-cell ${cellClass(rec)}${target}" title="${escapeHtml(tip)}"${click}>${label}</button></td>`;
+                }
+                rows += `<tr><td><span class="sp-letter" style="background:${moduleColors[m.letter]}">${m.letter}</span>${escapeHtml(m.title.split(" - ")[1])}</td>${cells}</tr>`;
+            });
+
+            card.innerHTML = `
+                <div class="sp-head">
+                    <div>
+                        <div class="sp-name">${escapeHtml(g.name)}</div>
+                        <div class="sp-class">${escapeHtml(g.className)}</div>
+                    </div>
+                    <div class="sp-count">${g.done}/${totalLevels}<small>Level na natapos</small></div>
+                </div>
+                <div class="sp-bar"><div style="width:${pct}%"></div></div>
+                <table class="sp-grid">
+                    <thead><tr><th></th>${head}</tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class="sp-foot">Average: ${avg === null ? "—" : avg + "%"} · Para sa pagmamarka: ${pending}</div>
+                <button type="button" class="btn-action btn-delete sp-del">🗑 Burahin ang lahat ng rekord ng mag-aaral</button>
+            `;
+            card.querySelector(".sp-del").onclick = () => deleteIds(
+                g.list.map(r => String(r.id)),
+                `Burahin ang LAHAT (${g.list.length}) ng rekord ni ${g.name} (${g.className})? Hindi na ito maibabalik.`
+            );
+            listEl.appendChild(card);
+        });
+    }
+
+    function renderRecords(recordsToDisplay = studentRecords, grouped = false) {
+        const tbody = document.getElementById("recordsTableBody");
+        tbody.innerHTML = "";
+
+        const existing = new Set(studentRecords.map(r => String(r.id)));
+        [...selectedIds].forEach(id => { if (!existing.has(id)) selectedIds.delete(id); });
+        visibleIds = recordsToDisplay.map(r => String(r.id));
+        updateBulkBar();
+
+        if (recordsToDisplay.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="empty-table-cell">Walang nahanap na rekord.</td></tr>`;
+            updateStats();
+            return;
+        }
+
+        const groupCounts = {};
+        if (grouped) recordsToDisplay.forEach(r => {
+            const k = `${r.module}|${r.level}`;
+            groupCounts[k] = (groupCounts[k] || 0) + 1;
+        });
+        let lastGroup = null;
+
+        recordsToDisplay.forEach(rec => {
+            if (grouped) {
+                const k = `${rec.module}|${rec.level}`;
+                if (k !== lastGroup) {
+                    lastGroup = k;
+                    const mIdx = moduleIndexOf(rec.module);
+                    const mod = modules[mIdx];
+                    const gr = document.createElement("tr");
+                    gr.className = "group-row";
+                    const n = groupCounts[k];
+                    gr.innerHTML = `<td colspan="8">
+                        ${mod ? `<span class="group-chip" style="background:${moduleColors[mod.letter]}">${mod.letter}</span>` : ""}${escapeHtml(rec.module)} · Level ${escapeHtml(rec.level)}
+                        <span class="group-topic">— ${escapeHtml(rec.topic || topicFor(rec.module, rec.level))}</span>
+                        <span class="group-count">${n} mag-aaral ang nakatapos</span>
+                    </td>`;
+                    tbody.appendChild(gr);
+                }
+            }
+            const safeId = escapeHtml(String(rec.id));
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="check-col"><input type="checkbox" data-id="${safeId}" ${selectedIds.has(String(rec.id)) ? "checked" : ""} onchange="toggleRow(this.dataset.id, this.checked)"></td>
+                <td><strong>${escapeHtml(rec.name)}</strong></td>
+                <td>${escapeHtml(rec.className)}</td>
+                <td>${escapeHtml(rec.module)}</td>
+                <td title="${escapeHtml(rec.topic)}"><strong>Level ${escapeHtml(rec.level)}</strong></td>
+                <td><strong>${formatScore(rec.score)}</strong></td>
+                <td><span class="status-badge ${statusClass(rec.status)}">${escapeHtml(rec.status)}</span></td>
+                <td>
+                    <button type="button" class="btn-action btn-view" data-id="${safeId}" onclick="openModal(this.dataset.id)">Suriin</button>
+                    <button type="button" class="btn-action btn-delete" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)">Burahin</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById("totalStudents").textContent = new Set(studentRecords.map(r => r.name.toLowerCase())).size;
+        document.getElementById("completedModules").textContent = studentRecords.filter(r => r.status === "Kumpleto").length;
+
+        const scored = studentRecords.filter(r => r.score !== null && r.score !== undefined && r.score !== "");
+        if (scored.length > 0) {
+            const avg = scored.reduce((sum, r) => sum + Number(r.score), 0) / scored.length;
+            document.getElementById("avgScore").textContent = `${Math.round(avg)}%`;
+        } else {
+            document.getElementById("avgScore").textContent = "0%";
+        }
+
+        document.getElementById("pendingReviews").textContent = studentRecords.filter(r => r.status === "Para sa Pagmamarka" || r.score === null || r.score === undefined).length;
+    }
+
+    async function addRecord() {
+        const name = document.getElementById("addName").value.trim();
+        const className = document.getElementById("addClass").value.trim();
+        const module = document.getElementById("addModule").value;
+        const level = Number(document.getElementById("addLevel").value);
+        const score = document.getElementById("addScore").value.trim();
+
+        if (!name || !className || score === "" || !Number.isFinite(Number(score))) {
+            alert("Paki-punan ang lahat ng kinakailangang impormasyon.");
+            return;
+        }
+
+        const numScore = Math.max(0, Math.min(100, Number(score)));
+
+        try {
+            await adminApi("/api/admin/records", {
+                method: "POST",
+                body: JSON.stringify({ name, className, module, level, topic: topicFor(module, level), score: numScore })
+            });
+        } catch (e) {
+            alert("Hindi naidagdag ang rekord: " + e.message);
+            return;
+        }
+        await refreshRecords();
+
+        document.getElementById("addName").value = "";
+        document.getElementById("addClass").value = "";
+        document.getElementById("addScore").value = "";
+    }
+
+    const selectedIds = new Set();
+    let visibleIds = [];
+
+    function updateBulkBar() {
+        const selBtn = document.getElementById("deleteSelectedBtn");
+        const visBtn = document.getElementById("deleteVisibleBtn");
+        const all = document.getElementById("selectAllRows");
+        if (!selBtn) return;
+        selBtn.textContent = `🗑 Burahin ang Napili (${selectedIds.size})`;
+        selBtn.disabled = selectedIds.size === 0;
+        visBtn.textContent = `🗑 Burahin Lahat ng Nasa Filter (${visibleIds.length})`;
+        visBtn.disabled = visibleIds.length === 0;
+        const nSel = visibleIds.filter(id => selectedIds.has(id)).length;
+        all.checked = visibleIds.length > 0 && nSel === visibleIds.length;
+        all.indeterminate = nSel > 0 && nSel < visibleIds.length;
+    }
+
+    function toggleRow(id, checked) {
+        if (checked) selectedIds.add(String(id)); else selectedIds.delete(String(id));
+        updateBulkBar();
+    }
+
+    function toggleSelectAll(checked) {
+        visibleIds.forEach(id => { if (checked) selectedIds.add(id); else selectedIds.delete(id); });
+        document.querySelectorAll("#recordsTableBody input[type=checkbox]").forEach(cb => { cb.checked = checked; });
+        updateBulkBar();
+    }
+
+    async function deleteIds(ids, message) {
+        if (!ids.length) return;
+        if (!confirm(message)) return;
+        try {
+            await adminApi("/api/admin/records/bulk-delete", { method: "POST", body: JSON.stringify({ ids }) });
+        } catch (e) {
+            alert("Hindi nabura ang mga rekord: " + e.message);
+            return;
+        }
+        const gone = new Set(ids.map(String));
+        studentRecords = studentRecords.filter(r => !gone.has(String(r.id)));
+        ids.forEach(id => selectedIds.delete(String(id)));
+        filterRecords();
+    }
+
+    function deleteSelected() {
+        const ids = [...selectedIds];
+        deleteIds(ids, `Burahin ang ${ids.length} napiling rekord? Hindi na ito maibabalik.`);
+    }
+
+    function deleteAllVisible() {
+        deleteIds(visibleIds.slice(), `Burahin ang LAHAT ng ${visibleIds.length} rekord na kasalukuyang nakikita sa filter? Hindi na ito maibabalik.`);
+    }
+
+    async function deleteRecord(id) {
+        if (confirm("Sigurado ka bang nais mong burahin ang rekord na ito?")) {
+            try {
+                await adminApi(`/api/admin/records/${encodeURIComponent(id)}`, { method: "DELETE" });
+                studentRecords = studentRecords.filter(r => String(r.id) !== String(id));
+                selectedIds.delete(String(id));
+            } catch (e) {
+                alert("Hindi nabura ang rekord: " + e.message);
+            }
+            filterRecords();
+        }
+    }
+
+    function filterRecords() {
+        const searchVal = document.getElementById("searchInput").value.toLowerCase();
+        const moduleVal = document.getElementById("filterModule").value;
+        const levelVal = document.getElementById("filterLevel").value;
+
+        const filtered = studentRecords.filter(rec => {
+            const matchesSearch = rec.name.toLowerCase().includes(searchVal) || rec.className.toLowerCase().includes(searchVal);
+            const matchesModule = moduleVal === "ALL" || rec.module === moduleVal;
+            const matchesLevel = levelVal === "ALL" || String(rec.level) === levelVal;
+            return matchesSearch && matchesModule && matchesLevel;
+        });
+
+        if (recordsView === "students") {
+            renderStudentProgress(
+                searchVal, moduleVal, levelVal,
+                document.getElementById("filterProgress").value,
+                document.getElementById("sortStudents").value
+            );
+            updateStats();
+            return;
+        }
+
+        const sortVal = document.getElementById("sortRecords").value;
+        renderRecords(sortRecordList(filtered, sortVal), sortVal === "module");
+    }
+
+    function openModal(id) {
+        activeRecordId = id;
+        const rec = studentRecords.find(r => String(r.id) === String(id));
+        if (!rec) return;
+
+        document.getElementById("modalStudentName").textContent = rec.name;
+        document.getElementById("modalClass").textContent = rec.className;
+        document.getElementById("modalModule").textContent = rec.module;
+        document.getElementById("modalLevel").textContent = `Level ${rec.level}` + (rec.topic ? ` — ${rec.topic}` : "");
+        document.getElementById("modalScore").textContent = formatScore(rec.score);
+        document.getElementById("modalScoreInput").value = (rec.score === null || rec.score === undefined) ? "" : rec.score;
+        document.getElementById("teacherNotes").value = rec.notes || "";
+
+        const box = document.getElementById("modalTextAnswer");
+        box.innerHTML = "";
+        if (Array.isArray(rec.answers) && rec.answers.length > 0) {
+            rec.answers.forEach(a => {
+                const item = document.createElement("div");
+                item.className = "answer-item";
+
+                const stage = document.createElement("div");
+                stage.className = "answer-stage";
+                stage.textContent = a.stage;
+                if (a.type === "choice") {
+                    const mark = document.createElement("span");
+                    mark.className = a.correct ? "answer-correct" : "answer-wrong";
+                    mark.textContent = a.correct ? "  ✓ TAMA" : "  ✗ MALI";
+                    stage.appendChild(mark);
+                }
+
+                const ans = document.createElement("div");
+                ans.textContent = a.answer;
+
+                item.appendChild(stage);
+                if (a.question) {
+                    const q = document.createElement("div");
+                    q.className = "answer-question";
+                    q.textContent = a.question;
+                    item.appendChild(q);
+                }
+                item.appendChild(ans);
+                box.appendChild(item);
+            });
+        } else {
+            box.textContent = rec.uAnswer || "Walang nakatalang nakasulat na sagot.";
+        }
+
+        document.getElementById("viewModal").classList.remove("hidden");
+    }
+
+    function handleModalBackdropClick(event) {
+        if (event.target && event.target.id === "viewModal") {
+            closeModal();
+        }
+    }
+
+    async function closeModal() {
+        if (activeRecordId !== null) {
+            const rec = studentRecords.find(r => String(r.id) === String(activeRecordId));
+            if (rec) {
+                const notes = document.getElementById("teacherNotes").value;
+                const scoreVal = document.getElementById("modalScoreInput").value.trim();
+                const payload = { notes };
+                if (scoreVal !== "" && Number.isFinite(Number(scoreVal))) {
+                    payload.score = Math.max(0, Math.min(100, Number(scoreVal)));
+                }
+                try {
+                    const data = await adminApi(`/api/admin/records/${encodeURIComponent(rec.id)}`, {
+                        method: "PATCH",
+                        body: JSON.stringify(payload)
+                    });
+                    if (data && data.record) {
+                        Object.assign(rec, normalizeRecord(data.record));
+                    }
+                } catch (e) {
+                    alert("Hindi nai-save ang pagbabago: " + e.message);
+                }
+            }
+        }
+        activeRecordId = null;
+        document.getElementById("viewModal").classList.add("hidden");
+        filterRecords();
+    }
+
+    function csvCell(value) {
+        return `"${String(value ?? "").replace(/"/g, '""')}"`;
+    }
+
+    function exportCSV() {
+        if (studentRecords.length === 0) {
+            alert("Walang data na mai-export.");
+            return;
+        }
+
+        let csv = "Pangalan,Baitang at Pangkat,Modyul,Level,Paksa,Iskor,Status,Mga Sagot,Notes\n";
+        sortRecordList(studentRecords, "name").forEach(r => {
+            csv += [r.name, r.className, r.module, r.level, r.topic, r.score ?? "", r.status, r.uAnswer, r.notes].map(csvCell).join(",") + "\n";
+        });
+
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "AP_PULSE_Student_Records.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+ 
+    renderHomeModuleList();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(STUDENT_SESSION_KEY) || "null");
+        if (saved && saved.name && saved.grade && saved.section) {
+            studentInfo = {
+                name: String(saved.name).trim(),
+                grade: String(saved.grade).trim(),
+                section: String(saved.section).trim()
+            };
+            if (studentInfo.name && studentInfo.grade && studentInfo.section) {
+                showStudentBanner();
+                loadStudentProgress();
+            } else {
+                studentInfo = null;
+            }
+        }
+    } catch (e) {}
+</script>
+ 
+</body>
+</html>
